@@ -1,0 +1,22 @@
+BANK CUSTOMER CHURN | GENERATED DATA EDA INSIGHTS
+Source: data/generate/ CSV tables and run_metadata.json
+Simulation seed: 202501
+Main history: January through June 2025
+Monitoring cutoff: 2025-08-01
+
+1. Customer coverage and missing recency
+The run contains 506,854 transactions, 60,000 customer-month activity rows, 10,000 customer feature rows, and 2,000 monitoring rows across two batches of 1,000 matched customers. All four tables have unique keys. The activity grid includes six months for every customer. In the customer feature table, 14 customers had no transactions in six months and therefore have blank recency. A total of 65 customers had no transactions in the 90-day window.
+
+2. Transaction mix and channel use follow the scenario
+Bill payments accounted for 45.08% of transactions, outgoing transfers for 34.95%, and cash withdrawals for 19.97%. The median amounts were EUR 44.84, EUR 99.87, and EUR 60.01, respectively. Mobile accounted for about 67.6% of both bill payments and transfers. ATMs handled 84.96% of cash withdrawals. These proportions are consistent with the configured transaction and channel rules.
+
+3. Active members had higher simulated activity
+Active members averaged 9.56 transactions and 12.71 logins per customer-month, compared with 7.26 transactions and 10.63 logins for inactive members. Across all customers, the median monthly transaction count was 6, the 90th percentile was 18, and 4.26% of customer-months had no transactions. Transactions and logins had a Spearman correlation of 0.710, consistent with their shared activity rate in the generator. At least one complaint occurred in 3.10% of customer-months.
+
+4. Median simulated behavior was similar across Kaggle churn groups
+After joining the original churn labels by customer ID, the median 90-day transaction count was 20 for retained customers and 19 for churned customers. Both groups had a median of 31 logins over three months and 4 days of recency among customers with a transaction. These are unadjusted comparisons between simulated behavior and the original labels.
+
+5. The July intervention reduced logins with limited channel changes
+Across the same 1,000 monitoring customers, July logins fell from 12,823 in the stable batch to 8,975 in the drift batch, a 30.01% reduction. Three-month logins fell by 10.41% because the intervention affected July only. Eight July transactions switched from mobile to branch, changing the 90-day channel shares of four customers. Transaction frequency, monetary totals, and complaint counts matched across the paired batches.
+
+The behavioral findings describe this simulation run. Evaluating how well these patterns reflect real banking behavior requires comparable observed data.
