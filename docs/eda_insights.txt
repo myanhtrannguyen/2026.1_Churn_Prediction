@@ -1,0 +1,20 @@
+BANK CUSTOMER CHURN | EDA INSIGHTS
+Source: data/raw/Bank Customer Churn Prediction.csv
+Churn rates use the number of customers in each group as the denominator.
+
+1. Dataset quality and churn baseline
+The dataset contains 10,000 customers and 12 columns. Customer IDs are unique, and all rows are complete. The churn, active membership, and credit card flags contain only 0 and 1. Overall, 2,037 customers churned (20.37%) and 7,963 stayed (79.63%), so the target is imbalanced.
+
+2. Product count shows a nonlinear churn pattern
+Customers with two products had the lowest churn rate at 7.58% (348/4,590). The one-product group churned at 27.71% (1,409/5,084) and accounted for 69.17% of all churn cases. Rates rose to 82.71% for three products (220/266) and 100% for four products (60/60). Interpret the last two rates in light of their smaller group sizes. The Pearson correlation for product count (r = -0.048) captures little of this nonlinear pattern.
+
+3. Churn was higher in Germany and among inactive members
+Germany had a 32.44% churn rate (814/2,509), compared with 16.15% in France (810/5,014) and 16.67% in Spain (413/2,477). Inactive members churned at 26.85% (1,302/4,849), compared with 14.27% for active members (735/5,151). The recorded female group had a churn rate of 25.07% (1,139/4,543), compared with 16.46% for the recorded male group (898/5,457).
+
+4. Churned customers tended to be older and have higher balances
+Median age was 45 among customers who churned and 36 among those who stayed. Age had the strongest Pearson correlation with churn among the features included in the correlation analysis (r = 0.285). Customers with a nonzero balance churned at 24.08% (1,537/6,383), compared with 13.82% for customers with a zero balance (500/3,617).
+
+5. Credit card ownership, tenure, credit score, and salary showed weak linear associations
+Churn rates for customers with and without a credit card were 20.18% and 20.81%, respectively. Tenure groups ranged from 17.22% to 23.00%, with rates rising and falling across tenure levels. The absolute Pearson correlation with churn was below 0.03 for credit card ownership, tenure, credit score, and estimated salary.
+
+The group comparisons and correlations are unadjusted and describe this sample.
