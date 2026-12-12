@@ -1,7 +1,2 @@
 .DS_Store
 .ipynb_checkpoints/
-
-# Keep the data directory structure in Git through .gitkeep files.
-/data/**
-!/data/**/
-!/data/**/.gitkeep

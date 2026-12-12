@@ -1,0 +1,584 @@
+{
+  "transactions": {
+    "key": [
+      "transaction_id"
+    ],
+    "columns": {
+      "transaction_id": {
+        "type": "integer",
+        "unit": "ID",
+        "valid_values": "Unique positive integer in transactions",
+        "missing": "Forbidden",
+        "definition": "Sequential transaction key.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "customer_id": {
+        "type": "integer",
+        "unit": "ID",
+        "valid_values": "Positive unique Kaggle ID",
+        "missing": "Forbidden",
+        "definition": "Customer key.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "transaction_date": {
+        "type": "date",
+        "unit": "day",
+        "valid_values": "[2025-01-01, 2025-07-01)",
+        "missing": "Forbidden",
+        "definition": "Uniformly sampled calendar day of the transaction month, serialized as ISO 8601.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "amount_eur_cents": {
+        "type": "integer",
+        "unit": "EUR cents",
+        "valid_values": [
+          100,
+          500000
+        ],
+        "missing": "Forbidden",
+        "definition": "Rounded log-normal draw by transaction type. Draws outside the bounds are resampled.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "transaction_type": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": [
+          "bill_payment",
+          "transfer_out",
+          "cash_withdrawal"
+        ],
+        "missing": "Forbidden",
+        "definition": "Categorical draw using the configured type probabilities.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "channel": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": [
+          "mobile",
+          "branch",
+          "ATM"
+        ],
+        "missing": "Forbidden",
+        "definition": "Draw from the channel rules for the transaction type and the customer's monthly login activity.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      }
+    }
+  },
+  "customer_monthly_activity": {
+    "key": [
+      "customer_id",
+      "month_start"
+    ],
+    "columns": {
+      "customer_id": {
+        "type": "integer",
+        "unit": "ID",
+        "valid_values": "Positive unique Kaggle ID",
+        "missing": "Forbidden",
+        "definition": "Customer key.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "month_start": {
+        "type": "date",
+        "unit": "month",
+        "valid_values": "First day of January through June 2025",
+        "missing": "Forbidden",
+        "definition": "First calendar day of the activity month, serialized as ISO 8601.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "app_login_count": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Poisson draw using customer activity, app preference, and the number of days in the month.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "complaint_count": {
+        "type": "integer",
+        "unit": "complaints",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Poisson draw with a baseline rate and an increase during a simulated incident.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      }
+    }
+  },
+  "customer_features": {
+    "key": [
+      "customer_id",
+      "as_of_date"
+    ],
+    "columns": {
+      "customer_id": {
+        "type": "integer",
+        "unit": "ID",
+        "valid_values": "Positive unique Kaggle ID",
+        "missing": "Forbidden",
+        "definition": "Customer key.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "as_of_date": {
+        "type": "date",
+        "unit": "day",
+        "valid_values": [
+          "2025-07-01",
+          "2025-08-01"
+        ],
+        "missing": "Forbidden",
+        "definition": "Exclusive cutoff for the feature window.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "credit_score": {
+        "type": "integer",
+        "unit": "points",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Customer credit score.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "country": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Recorded country.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "gender": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Recorded gender.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "age": {
+        "type": "integer",
+        "unit": "years",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Customer age.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "tenure": {
+        "type": "integer",
+        "unit": "years",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Customer tenure.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "balance": {
+        "type": "decimal",
+        "unit": "Kaggle source units",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Balance snapshot.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "products_number": {
+        "type": "integer",
+        "unit": "products",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Product count.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "credit_card": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Credit card ownership flag.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "active_member": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Active membership flag.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "estimated_salary": {
+        "type": "decimal",
+        "unit": "Kaggle source units",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Estimated salary.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "recency_days": {
+        "type": "integer",
+        "unit": "days",
+        "valid_values": "1 through the length of the six-month window",
+        "missing": "Blank when there are zero transactions within six months.",
+        "definition": "Cutoff date minus the latest transaction date within six months.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "has_txn_6m": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Whether the customer transacted in the six-month window.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "frequency_90d": {
+        "type": "integer",
+        "unit": "transactions",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Transaction count in the 90 days before the cutoff.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "monetary_90d_cents": {
+        "type": "integer",
+        "unit": "EUR cents",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Sum of transaction amounts in the 90 days before the cutoff.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "has_txn_90d": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Whether the customer transacted in the 90-day window.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "mobile_share_90d": {
+        "type": "float",
+        "unit": "proportion",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Number of mobile transactions divided by frequency_90d. Zero when the denominator is zero.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "branch_share_90d": {
+        "type": "float",
+        "unit": "proportion",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Number of branch transactions divided by frequency_90d. Zero when the denominator is zero.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "atm_share_90d": {
+        "type": "float",
+        "unit": "proportion",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Number of ATM transactions divided by frequency_90d. Zero when the denominator is zero.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "txn_delta_3m": {
+        "type": "integer",
+        "unit": "transactions",
+        "valid_values": "Signed integer",
+        "missing": "Forbidden",
+        "definition": "Latest three calendar months' transaction count minus the preceding three months' count.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "login_delta_3m": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Signed integer",
+        "missing": "Forbidden",
+        "definition": "Latest three calendar months' login count minus the preceding three months' count.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "logins_last_month": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Login count in the latest calendar month.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "logins_3m": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Total logins in the latest three calendar months.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "complaints_3m": {
+        "type": "integer",
+        "unit": "complaints",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Total complaints in the latest three calendar months.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      }
+    }
+  },
+  "monitoring_batches": {
+    "key": [
+      "batch_id",
+      "customer_id",
+      "as_of_date"
+    ],
+    "columns": {
+      "batch_id": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": [
+          "stable",
+          "login_drift"
+        ],
+        "missing": "Forbidden",
+        "definition": "Monitoring scenario. Both batches contain the same holdout customers.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "customer_id": {
+        "type": "integer",
+        "unit": "ID",
+        "valid_values": "Positive unique Kaggle ID",
+        "missing": "Forbidden",
+        "definition": "Customer key.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "as_of_date": {
+        "type": "date",
+        "unit": "day",
+        "valid_values": [
+          "2025-07-01",
+          "2025-08-01"
+        ],
+        "missing": "Forbidden",
+        "definition": "Exclusive cutoff for the feature window.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "credit_score": {
+        "type": "integer",
+        "unit": "points",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Customer credit score.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "country": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Recorded country.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "gender": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Recorded gender.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "age": {
+        "type": "integer",
+        "unit": "years",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Customer age.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "tenure": {
+        "type": "integer",
+        "unit": "years",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Customer tenure.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "balance": {
+        "type": "decimal",
+        "unit": "Kaggle source units",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Balance snapshot.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "products_number": {
+        "type": "integer",
+        "unit": "products",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Product count.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "credit_card": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Credit card ownership flag.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "active_member": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Active membership flag.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "estimated_salary": {
+        "type": "decimal",
+        "unit": "Kaggle source units",
+        "valid_values": "Kaggle source values",
+        "missing": "Forbidden",
+        "definition": "Estimated salary.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "recency_days": {
+        "type": "integer",
+        "unit": "days",
+        "valid_values": "1 through the length of the six-month window",
+        "missing": "Blank when there are zero transactions within six months.",
+        "definition": "Cutoff date minus the latest transaction date within six months.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "has_txn_6m": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Whether the customer transacted in the six-month window.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "frequency_90d": {
+        "type": "integer",
+        "unit": "transactions",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Transaction count in the 90 days before the cutoff.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "monetary_90d_cents": {
+        "type": "integer",
+        "unit": "EUR cents",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Sum of transaction amounts in the 90 days before the cutoff.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "has_txn_90d": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Whether the customer transacted in the 90-day window.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "mobile_share_90d": {
+        "type": "float",
+        "unit": "proportion",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Number of mobile transactions divided by frequency_90d. Zero when the denominator is zero.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "branch_share_90d": {
+        "type": "float",
+        "unit": "proportion",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Number of branch transactions divided by frequency_90d. Zero when the denominator is zero.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "atm_share_90d": {
+        "type": "float",
+        "unit": "proportion",
+        "valid_values": [
+          0,
+          1
+        ],
+        "missing": "Forbidden",
+        "definition": "Number of ATM transactions divided by frequency_90d. Zero when the denominator is zero.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "txn_delta_3m": {
+        "type": "integer",
+        "unit": "transactions",
+        "valid_values": "Signed integer",
+        "missing": "Forbidden",
+        "definition": "Latest three calendar months' transaction count minus the preceding three months' count.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "login_delta_3m": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Signed integer",
+        "missing": "Forbidden",
+        "definition": "Latest three calendar months' login count minus the preceding three months' count.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "logins_last_month": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Login count in the latest calendar month.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "logins_3m": {
+        "type": "integer",
+        "unit": "logins",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Total logins in the latest three calendar months.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      },
+      "complaints_3m": {
+        "type": "integer",
+        "unit": "complaints",
+        "valid_values": "Nonnegative",
+        "missing": "Forbidden",
+        "definition": "Total complaints in the latest three calendar months.",
+        "source": "docs/generate_data_plan/generate_plan.md"
+      }
+    }
+  }
+}
