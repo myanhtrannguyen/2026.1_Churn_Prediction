@@ -1,0 +1,116 @@
+{
+  "bank_customer_churn": {
+    "source": "Bank Customer Churn Prediction.csv",
+    "description": "One row per bank customer. Observed ranges describe the supplied CSV.",
+    "row_count": 10000,
+    "key": ["customer_id"],
+    "target": "churn",
+    "columns": {
+      "customer_id": {
+        "type": "integer",
+        "unit": "ID",
+        "valid_values": "Unique positive integer",
+        "missing": "Forbidden",
+        "definition": "Customer identifier used to join records.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "credit_score": {
+        "type": "integer",
+        "unit": "points",
+        "valid_values": "Integer credit score",
+        "observed_range": {"min": 350, "max": 850},
+        "missing": "Forbidden",
+        "definition": "Recorded customer credit score.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "country": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": ["France", "Germany", "Spain"],
+        "missing": "Forbidden",
+        "definition": "Country recorded in the customer profile.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "gender": {
+        "type": "string",
+        "unit": "category",
+        "valid_values": ["Female", "Male"],
+        "missing": "Forbidden",
+        "definition": "Gender category recorded in the customer profile.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "age": {
+        "type": "integer",
+        "unit": "years",
+        "valid_values": "Nonnegative integer",
+        "observed_range": {"min": 18, "max": 92},
+        "missing": "Forbidden",
+        "definition": "Age recorded in the customer profile.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "tenure": {
+        "type": "integer",
+        "unit": "years",
+        "valid_values": "Nonnegative integer",
+        "observed_range": {"min": 0, "max": 10},
+        "missing": "Forbidden",
+        "definition": "Length of the customer's relationship with the bank in years.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "balance": {
+        "type": "decimal",
+        "unit": "Currency unspecified in the CSV",
+        "valid_values": "Decimal balance",
+        "observed_range": {"min": 0, "max": 250898.09},
+        "missing": "Forbidden",
+        "definition": "Recorded account balance. Zero represents a zero balance.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "products_number": {
+        "type": "integer",
+        "unit": "products",
+        "valid_values": "Nonnegative integer",
+        "observed_range": {"min": 1, "max": 4},
+        "missing": "Forbidden",
+        "definition": "Number of bank products held by the customer.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "credit_card": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [0, 1],
+        "value_labels": {"0": "No credit card", "1": "Has a credit card"},
+        "missing": "Forbidden",
+        "definition": "Indicates whether the customer holds a credit card.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "active_member": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [0, 1],
+        "value_labels": {"0": "Inactive", "1": "Active"},
+        "missing": "Forbidden",
+        "definition": "Membership activity status recorded in the customer profile.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "estimated_salary": {
+        "type": "decimal",
+        "unit": "Currency and pay period unspecified in the CSV",
+        "valid_values": "Decimal salary estimate",
+        "observed_range": {"min": 11.58, "max": 199992.48},
+        "missing": "Forbidden",
+        "definition": "Estimated salary recorded in the customer profile.",
+        "source": "Bank Customer Churn Prediction.csv"
+      },
+      "churn": {
+        "type": "integer",
+        "unit": "flag",
+        "valid_values": [0, 1],
+        "value_labels": {"0": "Retained", "1": "Churned"},
+        "missing": "Forbidden",
+        "definition": "Classification target. The observation date and prediction horizon are unspecified in the CSV.",
+        "source": "Bank Customer Churn Prediction.csv"
+      }
+    }
+  }
+}
