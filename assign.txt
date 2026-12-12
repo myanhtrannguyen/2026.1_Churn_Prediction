@@ -1,0 +1,84 @@
+BUSINESS ANALYTICS GROUP PROJECT
+Customer Churn Prediction and Segmentation for a Digital Bank
+Assignment brief: docs/assiginment/Business_Analytics_Project_Announcement.pdf
+
+TEAM OWNERSHIP
+
+Member 1 already owns Data Engineering. The handoff is the cleaned Kaggle
+profiles, synthetic transaction and activity tables, customer features,
+monitoring batches, and cleaning and validation notes. Include before/after
+counts for missing values, duplicates, inconsistent categories, and invalid
+values. Export the existing data dictionary to Markdown or Excel for submission,
+with name, type, unit, valid range, and generation logic for each synthetic field.
+
+MEMBER 2 | DATA ANALYST AND BUSINESS REPORTING
+Leads the business and EDA work in Modules 1-2 and the final submission in Module 8.
+
+- Define the retention decision the bank staff will make and the KPIs it will use.
+  Cover churn rate, customer lifetime value (CLV), and retention cost. Document
+  assumptions and distinguish estimated inputs from observed values.
+- Build on the existing raw and generated EDA. Select charts for distributions,
+  outliers, correlations, churn by age/product count/balance, and RFM, channel,
+  and login patterns. Report group sizes and identify which behaviors are simulated.
+- Build the Streamlit staff lookup interface with Member 4. Given a customer ID,
+  show churn risk, risk band, segment/persona, and a suggested retention action.
+  Use the prediction API as the source of the displayed model results.
+- Own the final PDF report, PPTX slides, and demo narrative. Turn Member 4's
+  segment profiles and Member 3's model results into segment-specific actions
+  and explain the business tradeoffs, limitations, and next steps.
+- Handoff: KPI definitions, reproducible EDA charts, Streamlit interface, and
+  the final presentation materials.
+
+MEMBER 3 | ML ENGINEER, CHURN CLASSIFICATION
+Leads Module 4 and the classification branch of Module 5.
+
+- Publish a reproducible customer-level train/validation/test split agreed
+  with Member 4. Join churn labels by customer ID. Freeze the input schema and
+  exclude IDs, the target, and batch metadata from predictors.
+- Review the RFM, transaction trend, and login features with Data Engineering.
+  Fit imputation, encoding, scaling, and feature selection within training folds.
+  Compare a class-imbalance treatment, such as class weights or training-fold
+  SMOTE, against the baseline.
+- Compare Logistic Regression, Random Forest, and XGBoost on the same split.
+  Compare profile-only features with profiles plus simulated behavior. Report
+  ROC-AUC, precision, recall, and F1 on the held-out test set. Pick the operating
+  threshold on validation data based on the retention decision.
+- Document the limits of the Kaggle outcome: its observation dates are
+  unconfirmed, so the next-quarter interpretation remains a project objective.
+- Handoff: fitted preprocessing and classifier, the selected threshold,
+  evaluation results, and the model input/output contract. Provide the
+  classification scoring function for Member 4's API.
+
+MEMBER 4 | ML ENGINEER, SEGMENTATION AND MLOPS
+Leads the segmentation branch of Module 5 and Modules 6-7.
+
+- Fit K-Means or hierarchical clustering on scaled RFM and behavioral features.
+  Compare cluster choices using separation, size, and stability. Name each
+  persona from its feature profile, then join Kaggle labels to report churn
+  rate and sample size by segment. Hand off personas and results to Member 2.
+- Implement an inference path that assigns new customer records to personas.
+  Package both models in one FastAPI or Flask service with Member 3 and connect
+  it to Member 2's Streamlit interface. Verify lookup and prediction end to end,
+  then publish the API and demo on a cloud free tier with accessible live links.
+- Use training data as the monitoring reference and the stable and login-drift
+  batches to demonstrate detection. Track input drift and score distributions,
+  define alert and retraining triggers, and test them on independent batches.
+  Track precision, recall, F1, or ROC-AUC over time when matching outcomes
+  arrive. Document how delayed labels affect performance monitoring.
+- Handoff: fitted segmentation pipeline, persona table, deployed API and demo
+  links, and a reproducible monitoring notebook or Evidently report.
+
+CHECKPOINTS AND SUBMISSION
+
+1. Modules 1-3: Member 1 hands off the dataset, dictionary, and cleaning
+   evidence. Member 2 delivers the KPI definitions and EDA findings.
+2. Modules 4-5: Members 3 and 4 hand off the fitted models, reproducible
+   evaluation, and inference schema. Member 2 reviews persona actions.
+3. Modules 6-7: Members 2 and 4 run the deployed lookup and monitoring demo.
+   Member 3 verifies classification predictions match the offline pipeline.
+4. Module 8: Member 2 assembles the submission. Everyone reviews their
+   evidence, verifies the live links, and rehearses the live or recorded demo.
+
+Submit the GitHub repository, the Markdown or Excel data dictionary, live API
+and demo links, the monitoring notebook or report, and the final PDF and PPTX.
+Team members author the code and implement the analysis with standard libraries.
