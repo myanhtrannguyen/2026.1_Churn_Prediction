@@ -9,6 +9,7 @@ python3 -m venv .venv
 .venv/bin/python src/models/classification/baseline_logreg.py  # -> reports/classification/baseline_logreg_*
 .venv/bin/python src/models/classification/compare_models.py   # -> reports/classification/model_comparison.* (~4 min)
 .venv/bin/python src/models/classification/train_final.py      # -> models/classification/churn_model.*
+.venv/bin/python src/models/classification/bootstrap_ci.py     # -> reports/classification/bootstrap_ci.* (~30 s)
 ```
 
 To use the retention cost model instead of max-F1 for the threshold:
@@ -99,6 +100,37 @@ Findings:
   (PR-AUC 0.704 -> 0.649). Class weights and SMOTE mainly move the probabilities and therefore
   the threshold; once the threshold is tuned on validation, precision/recall end up similar.
 - Simulated behavior again adds no signal (all 9 model/treatment pairs within noise).
+
+## Uncertainty: bootstrap 95% confidence intervals (`bootstrap_ci.py`)
+
+2,000 resamples of the 2,000 test customers (383 churners), thresholds fixed at their validation
+values. Differences are **paired**: each configuration is scored on the same resampled customers
+as the final model. Full tables: `reports/classification/bootstrap_ci.md`.
+
+Final model (XGBoost, none, profile_only) on test:
+
+| ROC-AUC | PR-AUC | precision | recall | F1 |
+| --- | --- | --- | --- | --- |
+| 0.870 [0.848, 0.890] | 0.717 [0.674, 0.756] | 0.653 [0.606, 0.699] | 0.645 [0.597, 0.691] | 0.649 [0.607, 0.686] |
+
+Paired differences vs the final model (`*` = 95% CI excludes 0):
+
+| comparison | Δ ROC-AUC | Δ PR-AUC | Δ F1 |
+| --- | --- | --- | --- |
+| Logistic Regression (none, profile) | -0.027 [-0.040, -0.015]* | -0.100 [-0.128, -0.071]* | -0.080 [-0.109, -0.051]* |
+| Random Forest (none, profile) | +0.002 [-0.005, +0.010] | -0.013 [-0.028, +0.003] | -0.017 [-0.041, +0.006] |
+| XGBoost + behavior features | +0.002 [-0.003, +0.008] | +0.001 [-0.009, +0.012] | -0.008 [-0.029, +0.013] |
+| XGBoost + class weights | +0.001 [-0.003, +0.006] | -0.001 [-0.012, +0.009] | -0.027 [-0.050, -0.004]* |
+| XGBoost + SMOTE | +0.003 [-0.003, +0.008] | -0.002 [-0.012, +0.007] | -0.029 [-0.052, -0.006]* |
+
+What the intervals support:
+
+- **Tree models beat Logistic Regression** on every metric; the intervals exclude 0.
+- **XGBoost vs Random Forest is not resolved**: ROC-AUC and PR-AUC differences are within noise.
+- **Simulated behavior features: no detectable effect** on ranking (Δ PR-AUC +0.001 [-0.009, +0.012]).
+- **Class weights and SMOTE do not change ranking** (Δ ROC-AUC and Δ PR-AUC within noise). They
+  move the operating point toward higher recall and lower precision, which costs about 0.03 F1.
+  That is a threshold effect, not a better model.
 
 ## Final model and scoring contract (for the API)
 

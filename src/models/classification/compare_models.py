@@ -13,6 +13,7 @@ For each configuration:
   4. Report validation and held-out `test` metrics. Test is never used for any choice.
 
 Outputs: reports/classification/model_comparison.{json,md}
+         reports/classification/model_test_scores.csv (per-customer test scores, for bootstrap_ci.py)
 Run:     .venv/bin/python src/models/classification/compare_models.py [--n-iter 25]
 """
 from __future__ import annotations
@@ -85,6 +86,7 @@ def main() -> None:
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
 
     results = []
+    score_rows = []
     for model_name in SEARCH_SPACES:
         for treatment in TREATMENTS:
             for set_name, columns in feature_sets().items():
@@ -113,6 +115,11 @@ def main() -> None:
                     scores = best.predict_proba(parts[split_name][columns])[:, 1]
                     metrics = evaluate(parts[split_name][TARGET], scores, threshold)
                     row.update({f"{split_name}_{k}": v for k, v in metrics.items()})
+                    if split_name == "test":
+                        score_rows.append(pd.DataFrame({
+                            "customer_id": parts["test"].index, "model": model_name, "treatment": treatment,
+                            "feature_set": set_name, "score": scores,
+                        }))
                 results.append(row)
                 print(f"{model_name:20s} {treatment:12s} {set_name:22s} "
                       f"val PR-AUC {row['validation_pr_auc']:.4f}  test ROC-AUC {row['test_roc_auc']:.4f}  "
@@ -120,6 +127,7 @@ def main() -> None:
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     (REPORTS_DIR / "model_comparison.json").write_text(json.dumps(results, indent=2))
+    pd.concat(score_rows).to_csv(REPORTS_DIR / "model_test_scores.csv", index=False, float_format="%.6f")
 
     table = pd.DataFrame(results)
     best_row = table.sort_values("validation_pr_auc", ascending=False).iloc[0]
