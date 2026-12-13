@@ -58,12 +58,12 @@ The CLV retention term uses the overall churn rate (20.37%). The Kaggle label's 
 | Input | Low | Base | High | Unit | Evidence status |
 |---|---:|---:|---:|---|---|
 | Net interest margin | 1.0% | 2.0% | 3.0% | share of balance per year | ECB range [S1]; our 2% base is above the euro-area average of 1.53% |
-| Fee per product | 15 | 30 | 50 | EUR per product per year | **Team estimate, no source** |
-| Horizon | 3 | 5 | 7 | years | Horizon is a modelling choice, no standard value [S5]; 3/5/7 is our choice |
+| Fee per product | 15 | 30 | 50 | EUR per product per year | Team estimate |
+| Horizon | 3 | 5 | 7 | years | Horizon is a modelling choice [S5]; 3/5/7 is our choice |
 | Discount rate | 8% | 10% | 12% | per year | Consistent with bank return on equity of 9.5% [S2] |
 | Contact cost | 2 | 5 | 10 | EUR per contact | Vendor benchmark of 15-30 USD per banking contact [S3]; ours is lower (SMS/app-first contact) |
-| Offer cost share | 10% | 20% | 30% | share of one year of margin | **Team assumption, no benchmark** |
-| Offer success rate | 15% | 30% | 45% | share of would-be churners saved | **Team assumption, no numeric benchmark** [S4] |
+| Offer cost share | 10% | 20% | 30% | share of one year of margin | Team estimate |
+| Offer success rate | 15% | 30% | 45% | share of would-be churners saved | Team estimate; a related case study is in [S4] |
 
 "Low" and "high" refer to the number, not to a favourable outcome. Each sensitivity case moves all inputs together, so the range is a stress test, not a confidence interval. These values are not calibrated to any real bank and need team agreement before they are quoted in the final report.
 
@@ -75,10 +75,10 @@ Checked 2026-12-13 by opening each page. Only figures read on the page itself ar
 - **Net interest margin.** [S1] ECB press release of 6 August 2025: "While the aggregated net interest margin remained stable during 2024, in the first quarter of 2025 it decreased to 1.53%." Country range: "from 0.90% in France to 3.37% in Slovenia in the first quarter of 2025". Our 1-3% range covers this spread. The 2% base is above the euro-area average, so the base case is mildly optimistic. These are whole-balance-sheet margins of banks supervised by the ECB, so they are a proxy for the margin on a retail balance.
 - **Discount rate.** [S2] ECB 2025 SREP results: aggregated return on equity "9.5% at the end of 2024, as compared with 9.3% in 2023". A discount rate of 8-12% brackets this. This is a plausibility check, not a published cost of equity.
 - **Contact cost.** [S3] Kustomer (a vendor glossary, 2025) lists financial services and banking at 15-30 USD per contact, complex cases 50+ USD, and attributes 1.84 USD (self-service) and 13.50 USD (assisted) to Gartner. These are secondary figures, the page does not say whether contacts are inbound or outbound, and the original Gartner and APQC pages could not be opened. Our 2-10 EUR range is lower because a retention contact can be an SMS or in-app message. If agents call every flagged customer, use the high case or above.
-- **Offer success rate.** [S4] Deloitte states "we decreased the churn rate of one of the largest Czech banks by 41%". This is a vendor case study of a churn reduction, a different quantity from the share of would-be churners saved, so it does not set the 15-45% range. No numeric benchmark for the save rate was found.
+- **Offer success rate.** [S4] Deloitte states "we decreased the churn rate of one of the largest Czech banks by 41%". This is a vendor case study of a churn reduction, a different quantity from the share of would-be churners saved, so it does not set the 15-45% range, which is our own scenario input.
 - **Horizon.** [S5] Cowan, Mercuri and Khraishi: the framework is "novel in facilitating CLV predictions over arbitrary time horizons" and is "currently in production at a large UK lender". Teradata describes CLV as "a discounted cashflow analysis of customer profitability cast over the customers' expected future life discounted at the bank's target return on equity". Both treat the horizon as a modelling choice; no source gives a standard such as 5 years. 3/5/7 is our choice, covered by the sensitivity table.
 
-**Team estimates (no source).** Fee per product, offer cost share and offer success rate are our own scenario inputs; we found no public benchmark for them. They are tested in the sensitivity table, and the success rate should be calibrated with an A/B test on a control group.
+**Team estimates.** Fee per product, offer cost share and offer success rate are our own scenario inputs. They are tested in the sensitivity table, and the success rate should be calibrated with an A/B test on a control group.
 
 References (opened)
 

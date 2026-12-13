@@ -56,7 +56,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             15.0,
             30.0,
             50.0,
-            "Team estimate; no source.",
+            "Team estimate.",
         ),
         Assumption(
             "horizon_years",
@@ -64,7 +64,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             3.0,
             5.0,
             7.0,
-            "Modelling choice; no standard value in the literature [S5]. Covered by sensitivity.",
+            "Modelling choice [S5]. Covered by sensitivity.",
         ),
         Assumption(
             "discount_rate",
@@ -88,7 +88,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             0.10,
             0.20,
             0.30,
-            "Team assumption; no benchmark found.",
+            "Team estimate.",
         ),
         Assumption(
             "offer_success_rate",
@@ -96,7 +96,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             0.15,
             0.30,
             0.45,
-            "Team assumption; no public numeric benchmark found [S4]. Calibrate with an A/B test.",
+            "Team estimate [S4]. Calibrate with an A/B test.",
         ),
     )
 }
