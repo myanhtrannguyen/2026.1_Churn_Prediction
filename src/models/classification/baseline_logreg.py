@@ -13,18 +13,13 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
-    average_precision_score, f1_score, precision_recall_curve, precision_score,
+    average_precision_score, f1_score, precision_score,
     recall_score, roc_auc_score,
 )
 from sklearn.pipeline import make_pipeline
 
+from thresholds import max_f1_threshold
 from common import REPORTS_DIR, TARGET, build_preprocessor, feature_sets, load_modeling_frame, load_metadata
-
-
-def max_f1_threshold(y_true: pd.Series, scores: np.ndarray) -> float:
-    precision, recall, thresholds = precision_recall_curve(y_true, scores)
-    f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-15)
-    return float(thresholds[np.argmax(f1)])
 
 
 def evaluate(y_true: pd.Series, scores: np.ndarray, threshold: float) -> dict:

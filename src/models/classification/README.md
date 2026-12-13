@@ -8,6 +8,14 @@ python3 -m venv .venv
 .venv/bin/python src/models/classification/make_splits.py      # -> data/splits/splits.csv
 .venv/bin/python src/models/classification/baseline_logreg.py  # -> reports/classification/baseline_logreg_*
 .venv/bin/python src/models/classification/compare_models.py   # -> reports/classification/model_comparison.* (~4 min)
+.venv/bin/python src/models/classification/train_final.py      # -> models/classification/churn_model.*
+```
+
+To use the retention cost model instead of max-F1 for the threshold:
+
+```bash
+.venv/bin/python src/models/classification/train_final.py \
+  --clv 1500 --contact-cost 50 --success-rate 0.3 [--max-contact-share 0.2]   # example numbers only
 ```
 
 ## Split (`data/splits/splits.csv`)
@@ -91,6 +99,59 @@ Findings:
   (PR-AUC 0.704 -> 0.649). Class weights and SMOTE mainly move the probabilities and therefore
   the threshold; once the threshold is tuned on validation, precision/recall end up similar.
 - Simulated behavior again adds no signal (all 9 model/treatment pairs within noise).
+
+## Final model and scoring contract (for the API)
+
+- Model: XGBoost, no imbalance treatment, `profile_only` features, hyperparameters from the
+  comparison. Fitted on `train`; threshold chosen on `validation`. It is the simplest of the
+  three XGBoost setups that tie on validation PR-AUC, and it has the best test precision and F1.
+- Files: `models/classification/churn_model.joblib` (sklearn Pipeline: preprocessing + XGBoost)
+  and `churn_model_metadata.json` (threshold, risk bands, input schema, metrics, library versions).
+- Test: ROC-AUC 0.870, PR-AUC 0.717, precision 0.653, recall 0.645, F1 0.649 at threshold 0.366.
+
+```python
+from scoring import ChurnScorer          # src/models/classification/scoring.py
+scorer = ChurnScorer()
+scorer.score({"customer_id": 15634602, "credit_score": 619, "country": "France", "gender": "Female",
+              "age": 42, "tenure": 2, "balance": 0.0, "products_number": 1, "credit_card": 1,
+              "active_member": 1, "estimated_salary": 101348.88})
+# [{"customer_id": 15634602, "churn_probability": 0.341787, "predicted_churn": false,
+#   "risk_band": "medium", "threshold": 0.3662, "model_version": "churn-xgb-profile-v1"}]
+```
+
+**Input:** a dict or list of dicts (or a DataFrame via `score_frame`) containing:
+
+| column | type | valid values |
+| --- | --- | --- |
+| credit_score | int | 300-900 |
+| country | str | France, Germany, Spain |
+| gender | str | Female, Male |
+| age | int | 18-120 |
+| tenure | int | 0-60 |
+| balance | float | >= 0 |
+| products_number | int | 1-10 (1-4 seen in training; others map to "unseen") |
+| credit_card, active_member | int | 0 or 1 |
+| estimated_salary | float | >= 0 |
+
+`customer_id` is optional and echoed back. Extra columns (behavior features, `as_of_date`,
+`batch_id`, `churn`) are ignored. Missing columns or invalid values raise `ValueError` with
+the offending fields; the API should return these as HTTP 422.
+
+**Output, per customer:** `churn_probability` (0-1), `predicted_churn` (probability >= threshold),
+`risk_band`, `threshold`, `model_version`.
+
+| risk band | probability | test customers | test churn rate |
+| --- | --- | ---: | ---: |
+| low | < 0.207 (training base rate) | 1,408 | 6.5% |
+| medium | 0.207 - 0.366 | 214 | 20.6% |
+| high | >= 0.366 (threshold, flagged for action) | 378 | 65.3% |
+
+Runtime dependencies: `scikit-learn==1.10.0`, `xgboost==3.4.1`, `pandas`, `joblib`. Load the
+joblib file with the same scikit-learn and xgboost versions (recorded in the metadata).
+
+**Monitoring note:** the model uses profile fields only, so the login-drift batch gets exactly
+the same scores as the stable batch (mean 0.195, 18.1% flagged in both). Login drift has to be
+detected on the input features; it will not show up in the score distribution.
 
 ## Limitation
 

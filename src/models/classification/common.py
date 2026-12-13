@@ -121,8 +121,13 @@ def build_model_pipeline(columns: list[str], estimator, sampler=None):
         ("categorical", OneHotEncoder(handle_unknown="ignore"), cat_idx),
     ])
 
-    steps = [("impute_encode", stage1)]
-    if sampler is not None:
-        steps.append(("resample", sampler(categorical_features=bin_idx + cat_idx)))
-    steps += [("scale_onehot", stage2), ("model", estimator)]
-    return Pipeline(steps)
+    if sampler is None:
+        # Plain sklearn Pipeline (same behavior) so saved models without SMOTE don't need imblearn.
+        from sklearn.pipeline import Pipeline as SkPipeline
+        return SkPipeline([("impute_encode", stage1), ("scale_onehot", stage2), ("model", estimator)])
+    return Pipeline([
+        ("impute_encode", stage1),
+        ("resample", sampler(categorical_features=bin_idx + cat_idx)),
+        ("scale_onehot", stage2),
+        ("model", estimator),
+    ])

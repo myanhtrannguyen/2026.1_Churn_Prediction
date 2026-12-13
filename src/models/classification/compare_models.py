@@ -29,7 +29,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
 from xgboost import XGBClassifier
 
-from baseline_logreg import evaluate, max_f1_threshold
+from baseline_logreg import evaluate
+from thresholds import max_f1_threshold
 from common import REPORTS_DIR, TARGET, build_model_pipeline, feature_sets, load_metadata, load_modeling_frame
 
 TREATMENTS = ("none", "class_weight", "smote")
