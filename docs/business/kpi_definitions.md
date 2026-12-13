@@ -65,6 +65,15 @@ The CLV retention term uses the overall churn rate (20.37%). The Kaggle label's 
 | Offer cost share | 10% | 20% | 30% | share of one year of margin | Team estimate |
 | Offer success rate | 15% | 30% | 45% | share of would-be churners saved | Team estimate; a related case study is in [S4] |
 
+**Why these values.**
+
+- **Fee per product, 15 / 30 / 50 EUR.** A digital bank earns small fees on current accounts and cards. 30 EUR is a round mid-point for a basic account or card, with half and about 1.7 times that as the low and high cases. It matters little: it moves the median break-even probability by less than 0.1 percentage points (section 5).
+- **Offer cost share, 10 / 20 / 30% of one year's margin.** A retention incentive (fee waiver, rate bonus) should cost a minority of what the customer earns in a year, otherwise saving the customer is not worth it. 20% is the mid-point of 10-30%, so a customer saved for five years returns several times the incentive.
+- **Offer success rate, 15 / 30 / 45%.** A contact only saves some of the customers who would have left; many have already decided and others would have stayed anyway. 30% is a middle case between a cautious 15% and an optimistic 45%. This is the least certain input and should be replaced by the result of an A/B test.
+- **Contact cost, 2 / 5 / 10 EUR.** An SMS or in-app message costs cents, a short agent call a few euros; 5 EUR is a blend of the two, and 10 EUR covers a mostly phone-based campaign (see [S3]).
+- **Horizon, 3 / 5 / 7 years.** Long enough for a current-account relationship to pay back an incentive, short enough not to count margin the bank cannot plan for. The literature gives no standard value [S5].
+- **Net interest margin and discount rate.** Anchored to ECB figures, see below.
+
 "Low" and "high" refer to the number, not to a favourable outcome. Each sensitivity case moves all inputs together, so the range is a stress test, not a confidence interval. These values are not calibrated to any real bank and need team agreement before they are quoted in the final report.
 
 ### Sources and cross-check
@@ -111,6 +120,24 @@ A zero-balance customer with 1 product has margin EUR 30, CLV EUR 87, retention 
 | High | 7,451 | 9,379 | 21.5% |
 
 Source: `reports/eda/tables/clv_sensitivity.csv`. The CLV distribution is bimodal because 36% of customers hold a zero balance and earn only product fees (`reports/eda/figures/13_clv_distribution.png`).
+
+### What changes the decision
+
+Each row sets one input to its low or high value and keeps the others at base. The result is the median break-even probability, which is the model score above which contacting a customer pays off (base: 23.3%).
+
+| Input moved | At low | At high |
+|---|---:|---:|
+| Offer success rate | 46.5% | 15.5% |
+| Offer cost share | 11.8% | 34.7% |
+| Horizon | 30.0% | 20.8% |
+| Discount rate | 22.7% | 23.8% |
+| Contact cost | 23.1% | 23.6% |
+| Net interest margin | 23.5% | 23.2% |
+| Fee per product | 23.3% | 23.3% |
+
+- **Who is worth more does not change.** The ranking of customers by estimated CLV under the low and the high case has a Spearman correlation of 0.99999, so the choice of values does not change which customers are most valuable. Which customers are most at risk comes from the model score, not from these inputs.
+- **The threshold does change.** It is driven mainly by the offer success rate and the offer cost share, the two inputs with the weakest evidence, and to a lesser extent by the horizon. Net interest margin, fees, discount rate and contact cost barely move it.
+- **Consequence.** Before the threshold is used for a real campaign, the offer success rate and the offer cost should be measured (an A/B test with a control group). Until then the report should present the threshold as a range, 12% to 47% across the single-input cases, with 23% as the base scenario.
 
 ## 6. How this connects to the model team
 
