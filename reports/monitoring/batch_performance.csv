@@ -1,0 +1,4 @@
+batch_id,n_labeled,churn_rate,flagged_rate,roc_auc,precision,recall,f1
+stable,1000,0.181,0.181,0.8652,0.6354,0.6354,0.6354
+login_drift,1000,0.181,0.181,0.8652,0.6354,0.6354,0.6354
+synthetic_severe_drift_test,1000,0.181,0.355,0.8296,0.3887,0.7624,0.5149
