@@ -57,42 +57,36 @@ The CLV retention term uses the overall churn rate (20.37%). The Kaggle label's 
 
 | Input | Low | Base | High | Unit | Evidence status |
 |---|---:|---:|---:|---|---|
-| Net interest margin | 1.0% | 2.0% | 3.0% | share of balance per year | Range supported by [S1], [S2]; base is at the upper end of the euro-area average |
-| Fee per product | 15 | 30 | 50 | EUR per product per year | Order of magnitude cross-checked with [S5]; our base is conservative |
-| Horizon | 3 | 5 | 7 | years | Choice of horizon is a modelling decision, no standard value exists [S8]; 3/5/7 is our choice |
-| Discount rate | 8% | 10% | 12% | per year | Supported by [S3], [S4] |
-| Contact cost | 2 | 5 | 10 | EUR per contact | Below published call-centre figures [S6]; reflects SMS/app-first contact |
-| Offer cost share | 10% | 20% | 30% | share of one year of margin | **No direct benchmark found**; only indirect context [S9] |
-| Offer success rate | 15% | 30% | 45% | share of would-be churners saved | **No public benchmark found**; only qualitative evidence [S7] |
+| Net interest margin | 1.0% | 2.0% | 3.0% | share of balance per year | ECB range [S1]; our 2% base is above the euro-area average of 1.53% |
+| Fee per product | 15 | 30 | 50 | EUR per product per year | **Team estimate, no source** |
+| Horizon | 3 | 5 | 7 | years | Horizon is a modelling choice, no standard value [S5]; 3/5/7 is our choice |
+| Discount rate | 8% | 10% | 12% | per year | Consistent with bank return on equity of 9.5% [S2] |
+| Contact cost | 2 | 5 | 10 | EUR per contact | Vendor benchmark of 15-30 USD per banking contact [S3]; ours is lower (SMS/app-first contact) |
+| Offer cost share | 10% | 20% | 30% | share of one year of margin | **Team assumption, no benchmark** |
+| Offer success rate | 15% | 30% | 45% | share of would-be churners saved | **Team assumption, no numeric benchmark** [S4] |
 
 "Low" and "high" refer to the number, not to a favourable outcome. Each sensitivity case moves all inputs together, so the range is a stress test, not a confidence interval. These values are not calibrated to any real bank and need team agreement before they are quoted in the final report.
 
 ### Sources and cross-check
 
-Searched 2026-12-13. Only what the sources say is stated here; any figure we derived ourselves is marked as derived.
+Checked 2026-12-13 by opening each page. Only figures read on the page itself are quoted.
 
-- **Net interest margin.** [S1] ECB supervisory statistics: aggregate NIM of significant institutions was 1.53% in Q1 2025 and 1.51% in Q2 2025, with a country range from 0.90% (France) to 3.37% (Slovenia). [S2] ECB: less significant banks had NIM above 2% through 2024 and 1.86% in H1 2025. Our 1-3% range covers this spread. Our 2% base is above the euro-area significant-bank average (about 1.5%), so the base case is mildly optimistic. These are whole-balance-sheet margins, not the margin earned on a retail deposit, so they are only a proxy.
-- **Discount rate.** [S3] ECB 2025 SREP aggregated results: return on equity of 9.5% at end-2024. [S4] EBA Risk Assessment Questionnaire, autumn 2023: most banks put their cost of equity above 10% (an older EBA report used 8% as the benchmark). The 8-12% range with a 10% base is consistent with these.
-- **Fee income.** [S5] PwC Strategy& Retail Banking Monitor 2025: income per customer about 658 in 2024 (currency not stated in the snippet we read), with net fee share 27%. Our calculation (27% of 658) gives about 178 per customer per year, which is above our 30 per product x about 1.5 products. The report averages all customers, including those with mortgages and cards, so the digital-bank case is likely lower, but our base is conservative. Treat as an order-of-magnitude check only.
-- **Contact cost.** [S6] Published contact-centre figures are mostly inbound and cross-industry: Gartner median 13.50 USD per assisted contact, MetricNet 8.22 USD (2023), a vendor table (Kustomer) 15-30 USD for banking. None is outbound-specific. Our 2-10 EUR range is lower than these because a retention contact can be an SMS or in-app message. If agents call every flagged customer, use the high case or above.
-- **Offer success rate.** [S7] We found no public benchmark. Only vendor case studies exist (for example Deloitte reports a 41% churn reduction at a Czech bank, PwC a 30% retention improvement per campaign), and these measure a different quantity from the share of would-be churners saved. Academic work on win-back in German retail banking [S7b] reports only a "moderate" success rate and that the reason for leaving matters more than the offer, with no number we could read. The 15-45% range is therefore a **team assumption**. The right fix is an A/B test with a control group.
-- **Horizon.** [S8] Academic and practitioner CLV work treats the horizon as a modelling choice: one paper defines CLV as a discounted sum over a chosen horizon T and applies it over arbitrary horizons at a UK lender; Teradata's banking guide lists the planning horizon as a separate decision next to the discount rate. No source gives a standard such as 5 years, so 3/5/7 is our choice and is covered by the sensitivity table.
-- **Offer cost share.** [S9] We found no benchmark for retention-offer cost as a share of customer revenue. Context only: secondhand claims put the cost of acquiring a retail-bank customer at 175-400+ USD (Vericast, citing Forbes) and typical annual revenue per customer near 150 USD (CustomerThink). This suggests that offers must stay a modest fraction of customer value, but it does not fix 10/20/30%.
+**Sources**
+- **Net interest margin.** [S1] ECB press release of 6 August 2025: "While the aggregated net interest margin remained stable during 2024, in the first quarter of 2025 it decreased to 1.53%." Country range: "from 0.90% in France to 3.37% in Slovenia in the first quarter of 2025". Our 1-3% range covers this spread. The 2% base is above the euro-area average, so the base case is mildly optimistic. These are whole-balance-sheet margins of banks supervised by the ECB, so they are a proxy for the margin on a retail balance.
+- **Discount rate.** [S2] ECB 2025 SREP results: aggregated return on equity "9.5% at the end of 2024, as compared with 9.3% in 2023". A discount rate of 8-12% brackets this. This is a plausibility check, not a published cost of equity.
+- **Contact cost.** [S3] Kustomer (a vendor glossary, 2025) lists financial services and banking at 15-30 USD per contact, complex cases 50+ USD, and attributes 1.84 USD (self-service) and 13.50 USD (assisted) to Gartner. These are secondary figures, the page does not say whether contacts are inbound or outbound, and the original Gartner and APQC pages could not be opened. Our 2-10 EUR range is lower because a retention contact can be an SMS or in-app message. If agents call every flagged customer, use the high case or above.
+- **Offer success rate.** [S4] Deloitte states "we decreased the churn rate of one of the largest Czech banks by 41%". This is a vendor case study of a churn reduction, a different quantity from the share of would-be churners saved, so it does not set the 15-45% range. No numeric benchmark for the save rate was found.
+- **Horizon.** [S5] Cowan, Mercuri and Khraishi: the framework is "novel in facilitating CLV predictions over arbitrary time horizons" and is "currently in production at a large UK lender". Teradata describes CLV as "a discounted cashflow analysis of customer profitability cast over the customers' expected future life discounted at the bank's target return on equity". Both treat the horizon as a modelling choice; no source gives a standard such as 5 years. 3/5/7 is our choice, covered by the sensitivity table.
 
-References
+**Team estimates (no source).** Fee per product, offer cost share and offer success rate are our own scenario inputs; we found no public benchmark for them. They are tested in the sensitivity table, and the success rate should be calibrated with an A/B test on a control group.
 
-- [S1] ECB Banking Supervision press release, 6 Aug 2025, supervisory banking statistics Q1 2025: https://www.bankingsupervision.europa.eu/press/pr/date/2025/html/ssm.pr250806~67678707e2.en.html
-- [S2] ECB Banking Supervision, SREP 2025 aggregated results: https://www.bankingsupervision.europa.eu/activities/srep/2025/html/ssm.srep202511_aggregatedresults2025.en.html
-- [S3] Same as [S2] (return on equity 9.5% at end-2024).
-- [S4] EBA Risk Assessment Questionnaire booklet, autumn 2023: https://www.eba.europa.eu/sites/default/files/2024-01/c2256ff3-11dd-41ec-a6ed-74410fed0ce8/RAQ%20Booklet%20Autumn%202023.pdf
-- [S5] PwC Strategy& Retail Banking Monitor 2025: https://www.strategyand.pwc.com/de/en/retail-banking-monitor.html
-- [S6] Gartner insights abstract: https://www.gartner.com/en/documents/5164231 ; APQC contact-centre benchmarks for banking: https://www.apqc.org/resource-library/resource-listing/contact-center-key-benchmarks-financial-servicesbanking-industry ; Kustomer cost per contact: https://www.kustomer.com/glossary/cost-per-contact/
-- [S7] Deloitte customer marketing: https://www.deloitte.com/cz-sk/en/services/consulting/services/customer-marketing.html ; PwC Switzerland customer retention banking: https://pwc.ch/en/insights/transformation/customer-retention-banking.html
-- [S7b] Determinants of customer recovery in retail banking, a German case study: https://www.researchgate.net/publication/369724858_Determinants_of_customer_recovery_in_retail_banking-lessons_from_a_German_banking_case_study
-- [S8] Cowan et al., Modelling customer lifetime-value in the retail banking industry: https://arxiv.org/abs/2304.03038 ; Teradata, application of customer lifetime value models: https://www.teradata.com/insights/ai-and-machine-learning/application-of-customer-lifetime-value-models
-- [S9] Vericast, cash bonuses and loyalty: https://www.vericast.com/wp-content/uploads/2026/05/CS4432-BLOG-7-Cash-Bonuses-Bring-Customers-Personalization-Builds-Their-Loyalty.pdf ; CustomerThink: https://customerthink.com/?p=399805
+References (opened)
 
-The figures above were read from search-result summaries, not from the full documents. Before quoting them in the final report, open each link and confirm the number and the table it comes from.
+- [S1] ECB Banking Supervision, 6 Aug 2025: https://www.bankingsupervision.europa.eu/press/pr/date/2025/html/ssm.pr250806~67678707e2.en.html
+- [S2] ECB Banking Supervision, aggregated results of the 2025 SREP: https://www.bankingsupervision.europa.eu/activities/srep/2025/html/ssm.srep202511_aggregatedresults2025.en.html
+- [S3] Kustomer, cost per contact (vendor, secondary): https://www.kustomer.com/glossary/cost-per-contact/
+- [S4] Deloitte, customer marketing: https://www.deloitte.com/cz-sk/en/services/consulting/services/customer-marketing.html
+- [S5] Cowan et al., Modelling customer lifetime-value in the retail banking industry: https://arxiv.org/abs/2304.03038 ; Teradata: https://www.teradata.com/insights/ai-and-machine-learning/application-of-customer-lifetime-value-models
 
 ## 4. Worked example (base assumptions)
 

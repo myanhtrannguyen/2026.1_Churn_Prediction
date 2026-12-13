@@ -48,7 +48,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             0.010,
             0.020,
             0.030,
-            "ECB: euro-area bank NIM about 1.5% (significant) to 1.9% (smaller), country range 0.9-3.4%; see kpi_definitions.md [S1, S2].",
+            "ECB: aggregate NIM 1.53% (Q1 2025), country range 0.90-3.37%; see kpi_definitions.md [S1].",
         ),
         Assumption(
             "fee_per_product",
@@ -56,7 +56,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             15.0,
             30.0,
             50.0,
-            "Team estimate; PwC Strategy& implies higher fee income per customer, so this is conservative [S5].",
+            "Team estimate; no source.",
         ),
         Assumption(
             "horizon_years",
@@ -64,7 +64,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             3.0,
             5.0,
             7.0,
-            "Modelling choice; no standard value in the literature [S8]. Covered by sensitivity.",
+            "Modelling choice; no standard value in the literature [S5]. Covered by sensitivity.",
         ),
         Assumption(
             "discount_rate",
@@ -72,7 +72,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             0.08,
             0.10,
             0.12,
-            "EU bank ROE about 9.5% and cost of equity mostly above 10% (ECB, EBA) [S3, S4].",
+            "ECB: bank return on equity 9.5% at end-2024 [S2].",
         ),
         Assumption(
             "contact_cost",
@@ -80,7 +80,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             2.0,
             5.0,
             10.0,
-            "Below published assisted-contact costs of 8-30 USD [S6]; assumes SMS/app-first contact.",
+            "Below vendor-reported 15-30 USD per banking contact [S3]; assumes SMS/app-first contact.",
         ),
         Assumption(
             "offer_cost_share",
@@ -88,7 +88,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             0.10,
             0.20,
             0.30,
-            "Team assumption; no direct benchmark found, only indirect context [S9].",
+            "Team assumption; no benchmark found.",
         ),
         Assumption(
             "offer_success_rate",
@@ -96,7 +96,7 @@ ASSUMPTIONS: dict[str, Assumption] = {
             0.15,
             0.30,
             0.45,
-            "Team assumption; no public numeric benchmark found [S7]. Calibrate with an A/B test.",
+            "Team assumption; no public numeric benchmark found [S4]. Calibrate with an A/B test.",
         ),
     )
 }
