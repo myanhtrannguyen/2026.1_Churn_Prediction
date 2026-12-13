@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 100
+extend-exclude = ["src/data_preprocess", "src/models"]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # long prose strings; ruff format owns code line length
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["E402"]  # notebooks set sys.path before importing project code
