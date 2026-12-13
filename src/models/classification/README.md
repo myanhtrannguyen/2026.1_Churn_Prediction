@@ -6,7 +6,8 @@ Run from the repository root:
 python3 -m venv .venv
 .venv/bin/pip install -r src/models/classification/requirements.txt
 .venv/bin/python src/models/classification/make_splits.py      # -> data/splits/splits.csv
-.venv/bin/python src/models/classification/baseline_logreg.py  # -> reports/classification/
+.venv/bin/python src/models/classification/baseline_logreg.py  # -> reports/classification/baseline_logreg_*
+.venv/bin/python src/models/classification/compare_models.py   # -> reports/classification/model_comparison.* (~4 min)
 ```
 
 ## Split (`data/splits/splits.csv`)
@@ -50,6 +51,46 @@ Full validation + test table: `reports/classification/baseline_logreg_metrics.md
   validation, the operating points end up similar.
 - The simulated behavior still adds no signal. This is expected: the generator never uses the
   churn label, and only `active_member` influences simulated activity.
+
+## Model comparison (`compare_models.py`)
+
+3 models (Logistic Regression, Random Forest, XGBoost) x 3 imbalance treatments
+(none, class weights, training-fold SMOTENC) x 2 feature sets = 18 configurations, all on the same split.
+
+- Hyperparameters: `RandomizedSearchCV`, 25 candidates, 5-fold stratified CV on `train`,
+  scoring = average precision (PR-AUC).
+- Class weights: `class_weight="balanced"` (LR, RF); `scale_pos_weight = neg/pos` (XGBoost).
+- SMOTE: `SMOTENC` inside an imblearn `Pipeline`, so it only resamples the training part of
+  each CV fold and is skipped at predict time. Country, gender, product count and the 0/1 flags
+  are treated as categorical, so synthetic customers never get values like "0.4 Germany".
+  Pipeline: impute + ordinal-encode -> SMOTENC -> scale + one-hot -> model.
+- Threshold: max F1 on `validation`. `test` is never used for any choice.
+
+Held-out test results (full table with CV and validation scores: `reports/classification/model_comparison.md`):
+
+| model | treatment | feature set | val PR-AUC | test ROC-AUC | test PR-AUC | precision | recall | F1 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logistic Regression | none | profile_only | 0.598 | 0.842 | 0.617 | 0.485 | 0.689 | 0.570 |
+| Logistic Regression | class weight | profile_only | 0.591 | 0.844 | 0.612 | 0.476 | 0.700 | 0.567 |
+| Logistic Regression | SMOTE | profile_only | 0.591 | 0.840 | 0.602 | 0.489 | 0.684 | 0.570 |
+| Random Forest | none | profile_only | 0.677 | 0.872 | 0.704 | 0.586 | 0.687 | 0.632 |
+| Random Forest | class weight | profile_only | 0.674 | 0.867 | 0.689 | 0.569 | 0.697 | 0.627 |
+| Random Forest | SMOTE | profile_only | 0.650 | 0.860 | 0.649 | 0.523 | 0.700 | 0.599 |
+| XGBoost | none | profile_only | 0.696 | 0.870 | 0.717 | 0.653 | 0.645 | 0.649 |
+| XGBoost | class weight | profile_only | 0.689 | 0.871 | 0.716 | 0.553 | 0.713 | 0.623 |
+| XGBoost | SMOTE | profile_only | 0.696 | 0.872 | 0.715 | 0.556 | 0.700 | 0.620 |
+| XGBoost | none | profile_plus_behavior | 0.696 | 0.872 | 0.718 | 0.593 | 0.697 | 0.641 |
+
+Findings:
+
+- Tree models beat Logistic Regression by about 0.03 ROC-AUC and 0.10 PR-AUC. They capture
+  interactions (age x activity, products x country) that a linear model misses.
+- XGBoost with no treatment, with SMOTE, and with behavior features tie on validation PR-AUC
+  (0.6955-0.6963). With 331 validation churners, differences this small are noise.
+- Imbalance treatment does not improve ranking for any model. SMOTE hurts Random Forest
+  (PR-AUC 0.704 -> 0.649). Class weights and SMOTE mainly move the probabilities and therefore
+  the threshold; once the threshold is tuned on validation, precision/recall end up similar.
+- Simulated behavior again adds no signal (all 9 model/treatment pairs within noise).
 
 ## Limitation
 

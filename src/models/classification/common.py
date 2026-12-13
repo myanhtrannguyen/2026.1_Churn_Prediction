@@ -78,3 +78,51 @@ def build_preprocessor(columns: list[str], onehot_products: bool = True) -> Colu
         ("numeric", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric),
         ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical),
     ])
+
+
+# --- Two-stage pipeline that supports resampling (SMOTENC) inside training folds -------------
+
+# 0/1 flags: imputed with the mode, left unscaled, and treated as categorical by SMOTENC so
+# synthetic rows never get fractional flags.
+BINARY = ["credit_card", "active_member", "has_txn_6m", "has_txn_90d"]
+# Low-cardinality categoricals: ordinal-encoded for SMOTENC, then one-hot encoded for the model.
+# products_number is non-monotonic in churn (lowest at 2, highest at 3-4), so it is one-hot too.
+ONEHOT = ["country", "gender", "products_number"]
+
+
+def build_model_pipeline(columns: list[str], estimator, sampler=None):
+    """impute/ordinal-encode -> [optional sampler] -> scale/one-hot -> estimator.
+
+    Every step, including the sampler, is fitted on training data only. imblearn's Pipeline
+    applies the sampler during fit and skips it at predict time, so validation, test and
+    inference rows are never resampled.
+    """
+    from imblearn.pipeline import Pipeline
+    from sklearn.preprocessing import OrdinalEncoder
+
+    onehot = [c for c in columns if c in ONEHOT]
+    binary = [c for c in columns if c in BINARY]
+    continuous = [c for c in columns if c not in onehot and c not in binary]
+    n_cont, n_bin, n_cat = len(continuous), len(binary), len(onehot)
+
+    stage1 = ColumnTransformer([
+        ("continuous", SimpleImputer(strategy="median"), continuous),
+        ("binary", SimpleImputer(strategy="most_frequent"), binary),
+        ("categorical", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1), onehot),
+    ])
+    # stage1 output column order: continuous | binary | categorical
+    cont_idx = list(range(n_cont))
+    bin_idx = list(range(n_cont, n_cont + n_bin))
+    cat_idx = list(range(n_cont + n_bin, n_cont + n_bin + n_cat))
+    stage2 = ColumnTransformer([
+        ("continuous", StandardScaler(), cont_idx),
+        ("binary", "passthrough", bin_idx),
+        # unknown_value=-1 from stage1 is unseen here and maps to all-zero indicators
+        ("categorical", OneHotEncoder(handle_unknown="ignore"), cat_idx),
+    ])
+
+    steps = [("impute_encode", stage1)]
+    if sampler is not None:
+        steps.append(("resample", sampler(categorical_features=bin_idx + cat_idx)))
+    steps += [("scale_onehot", stage2), ("model", estimator)]
+    return Pipeline(steps)
