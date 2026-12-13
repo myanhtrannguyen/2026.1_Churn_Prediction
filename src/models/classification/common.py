@@ -64,10 +64,16 @@ def load_modeling_frame() -> pd.DataFrame:
     return frame
 
 
-def build_preprocessor(columns: list[str]) -> ColumnTransformer:
-    """Imputation, scaling and one-hot encoding; fitted only on training data inside a Pipeline."""
-    categorical = [c for c in columns if c in CATEGORICAL]
-    numeric = [c for c in columns if c not in CATEGORICAL]
+def build_preprocessor(columns: list[str], onehot_products: bool = True) -> ColumnTransformer:
+    """Imputation, scaling and one-hot encoding; fitted only on training data inside a Pipeline.
+
+    products_number has a non-monotonic churn pattern (lowest at 2, highest at 3-4), so by default
+    it is one-hot encoded instead of treated as a linear numeric feature. Unseen counts at inference
+    map to all-zero indicators (handle_unknown="ignore").
+    """
+    categorical_names = CATEGORICAL + (["products_number"] if onehot_products else [])
+    categorical = [c for c in columns if c in categorical_names]
+    numeric = [c for c in columns if c not in categorical_names]
     return ColumnTransformer([
         ("numeric", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric),
         ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical),

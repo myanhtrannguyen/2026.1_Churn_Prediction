@@ -1,5 +1,6 @@
 """Logistic Regression baseline: profile-only vs profile + simulated behavior.
 
+Variants: products_number as numeric vs one-hot, and no class weights vs class_weight="balanced".
 Fits on train, picks the threshold that maximizes F1 on validation (placeholder until the
 retention cost model from Member 2 is available), and reports held-out test metrics.
 Outputs: reports/classification/baseline_logreg_metrics.json and .md
@@ -43,36 +44,44 @@ def main() -> None:
     frame = load_modeling_frame()
     parts = {name: frame[frame["split"] == name] for name in ("train", "validation", "test")}
 
+    variants = [
+        {"products_encoding": "numeric", "class_weight": None},
+        {"products_encoding": "onehot", "class_weight": None},
+        {"products_encoding": "onehot", "class_weight": "balanced"},
+    ]
     results = []
-    for set_name, columns in feature_sets().items():
-        model = make_pipeline(
-            build_preprocessor(columns),
-            LogisticRegression(max_iter=2000, random_state=seed),
-        )
-        model.fit(parts["train"][columns], parts["train"][TARGET])
+    for variant in variants:
+        for set_name, columns in feature_sets().items():
+            model = make_pipeline(
+                build_preprocessor(columns, onehot_products=variant["products_encoding"] == "onehot"),
+                LogisticRegression(max_iter=2000, class_weight=variant["class_weight"], random_state=seed),
+            )
+            model.fit(parts["train"][columns], parts["train"][TARGET])
 
-        val_scores = model.predict_proba(parts["validation"][columns])[:, 1]
-        threshold = max_f1_threshold(parts["validation"][TARGET], val_scores)
-        for split_name in ("validation", "test"):
-            scores = model.predict_proba(parts[split_name][columns])[:, 1]
-            results.append({
-                "model": "logistic_regression", "class_weight": None, "feature_set": set_name,
-                "n_features_in": len(columns), "split": split_name,
-                "n": len(scores), "positives": int(parts[split_name][TARGET].sum()),
-                "threshold": threshold, "threshold_rule": "max F1 on validation",
-                **evaluate(parts[split_name][TARGET], scores, threshold),
-            })
+            val_scores = model.predict_proba(parts["validation"][columns])[:, 1]
+            threshold = max_f1_threshold(parts["validation"][TARGET], val_scores)
+            for split_name in ("validation", "test"):
+                scores = model.predict_proba(parts[split_name][columns])[:, 1]
+                results.append({
+                    "model": "logistic_regression", **variant, "feature_set": set_name,
+                    "n_features_in": len(columns), "split": split_name,
+                    "n": len(scores), "positives": int(parts[split_name][TARGET].sum()),
+                    "threshold": threshold, "threshold_rule": "max F1 on validation",
+                    **evaluate(parts[split_name][TARGET], scores, threshold),
+                })
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     (REPORTS_DIR / "baseline_logreg_metrics.json").write_text(json.dumps(results, indent=2))
     table = pd.DataFrame(results)
-    shown = ["feature_set", "split", "n", "positives", "threshold", "roc_auc", "pr_auc",
+    table["class_weight"] = table["class_weight"].fillna("none")
+    shown = ["products_encoding", "class_weight", "feature_set", "split", "n", "positives", "threshold", "roc_auc", "pr_auc",
              "precision", "recall", "f1", "flagged_share"]
+    table = table.sort_values(["split", "feature_set"], key=lambda c: c.map({"validation": 0, "test": 1}).fillna(c) if c.name == "split" else c, kind="stable")
     md = table[shown].round(4).to_markdown(index=False) if _has_tabulate() else table[shown].round(4).to_string(index=False)
     (REPORTS_DIR / "baseline_logreg_metrics.md").write_text(
         "# Logistic Regression baseline\n\n"
         "Train on `train`, threshold = max F1 on `validation`, report on held-out `test`.\n"
-        "No class-imbalance treatment. Split: `data/splits/splits.csv`.\n\n" + md + "\n"
+        "Variants: `products_number` numeric vs one-hot; class weights none vs balanced. Split: `data/splits/splits.csv`.\n\n" + md + "\n"
     )
     print(table[shown].round(4).to_string(index=False))
 
