@@ -10,6 +10,7 @@ python3 -m venv .venv
 .venv/bin/python src/models/classification/compare_models.py   # -> reports/classification/model_comparison.* (~4 min)
 .venv/bin/python src/models/classification/train_final.py      # -> models/classification/churn_model.*
 .venv/bin/python src/models/classification/bootstrap_ci.py     # -> reports/classification/bootstrap_ci.* (~30 s)
+.venv/bin/python src/models/classification/feature_selection.py # -> reports/classification/feature_selection.* (~20 s)
 ```
 
 To use the retention cost model instead of max-F1 for the threshold:
@@ -100,6 +101,54 @@ Findings:
   (PR-AUC 0.704 -> 0.649). Class weights and SMOTE mainly move the probabilities and therefore
   the threshold; once the threshold is tuned on validation, precision/recall end up similar.
 - Simulated behavior again adds no signal (all 9 model/treatment pairs within noise).
+
+## Feature selection (`feature_selection.py`)
+
+Permutation importance on all 23 input columns, using **training data only**:
+
+- 5-fold x 2-repeat stratified CV on `train` (10 fits). XGBoost uses the hyperparameters tuned for
+  the full feature set.
+- Importance = drop in held-out-fold PR-AUC when one original column is shuffled (10 shuffles).
+  Shuffling the raw column keeps one-hot groups such as `country` together.
+- Rule, fixed in advance: keep a feature if its importance is > 0 in at least 8 of 10 folds.
+- Validation and test are not used for selection.
+
+| feature | source | mean Δ PR-AUC | folds > 0 | selected |
+| --- | --- | ---: | ---: | --- |
+| age | profile | 0.246 | 10/10 | yes |
+| products_number | profile | 0.235 | 10/10 | yes |
+| active_member | profile | 0.087 | 10/10 | yes |
+| country | profile | 0.043 | 10/10 | yes |
+| balance | profile | 0.032 | 10/10 | yes |
+| gender | profile | 0.008 | 10/10 | yes |
+| credit_score | profile | 0.002 | 9/10 | yes |
+| txn_delta_3m | simulated | 0.001 | 8/10 | yes |
+| complaints_3m | simulated | 0.001 | 8/10 | yes |
+| login_delta_3m | simulated | 0.001 | 8/10 | yes |
+| tenure | profile | 0.001 | 9/10 | yes |
+| estimated_salary, credit_card | profile | ~0 | 5-6/10 | no |
+| other 10 behavior features | simulated | <= 0.001 | 0-7/10 | no |
+
+Full table: `reports/classification/feature_selection.md`.
+
+Result: 11 of 23 features selected. Retuned XGBoost on them, test set, paired against the final model:
+
+| | ROC-AUC | PR-AUC | F1 |
+| --- | --- | --- | --- |
+| selected 11 features | 0.865 [0.842, 0.886] | 0.709 [0.667, 0.747] | 0.617 [0.577, 0.652] |
+| Δ vs final (profile_only) | -0.005 [-0.012, +0.001] | -0.008 [-0.019, +0.002] | -0.033 [-0.056, -0.010] |
+
+What this shows:
+
+- Six profile features carry almost all the signal. Age and product count are each worth about
+  0.24 PR-AUC; the next three (active member, country, balance) together add about 0.16.
+- `estimated_salary` and `credit_card` carry no signal, which matches the raw EDA (|r| < 0.03).
+- Three behavior features pass the 8/10 rule, but only barely. Their importance is about 1/200 of
+  age's, and its standard deviation is larger than its mean, so they are most likely chance passes:
+  with 13 uninformative behavior features, a few clearing an 80% rule is expected.
+- The selected model is **not better** than the 10-feature profile model; ranking differences are
+  within noise. The final model therefore stays `profile_only`. Feature selection confirms the
+  choice: no simulated behavior feature adds measurable signal.
 
 ## Uncertainty: bootstrap 95% confidence intervals (`bootstrap_ci.py`)
 
