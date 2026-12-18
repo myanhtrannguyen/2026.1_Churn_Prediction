@@ -4,8 +4,8 @@ Usage:
     from scoring import ChurnScorer
     scorer = ChurnScorer()                       # loads models/classification/churn_model.*
     scorer.score([{"customer_id": 15634602, "credit_score": 619, "country": "France", ...}])
-    -> [{"customer_id": 15634602, "churn_probability": 0.71, "predicted_churn": true,
-         "risk_band": "high", "threshold": 0.366, "model_version": "churn-xgb-profile-v1"}]
+    -> [{"customer_id": 15634602, "churn_probability": 0.341787, "predicted_churn": true,
+         "risk_band": "high", "threshold": 0.2, "model_version": "churn-xgb-profile-v1"}]
 
 Input contract: one record per customer with every column in metadata["input_columns"].
 Extra columns (behavior features, as_of_date, batch_id, churn) are ignored. recency-style blanks

@@ -5,19 +5,28 @@ Run from the repository root:
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r src/models/classification/requirements.txt
-.venv/bin/python src/models/classification/make_splits.py      # -> data/splits/splits.csv
-.venv/bin/python src/models/classification/baseline_logreg.py  # -> reports/classification/baseline_logreg_*
-.venv/bin/python src/models/classification/compare_models.py   # -> reports/classification/model_comparison.* (~4 min)
-.venv/bin/python src/models/classification/train_final.py      # -> models/classification/churn_model.*
-.venv/bin/python src/models/classification/bootstrap_ci.py     # -> reports/classification/bootstrap_ci.* (~30 s)
-.venv/bin/python src/models/classification/feature_selection.py # -> reports/classification/feature_selection.* (~20 s)
+.venv/bin/python src/models/classification/make_splits.py         # -> data/splits/splits.csv
+.venv/bin/python src/models/classification/baseline_logreg.py     # -> reports/classification/baseline_logreg_*
+.venv/bin/python src/models/classification/compare_models.py      # -> reports/classification/model_comparison.* (~4 min)
+.venv/bin/python src/models/classification/train_final.py         # -> models/classification/churn_model.* (base business threshold)
+.venv/bin/python src/models/classification/calibration.py         # -> reports/classification/calibration.* + reliability figure
+.venv/bin/python src/models/classification/threshold_analysis.py  # -> reports/classification/threshold_analysis.* + economics figure
+.venv/bin/python src/models/classification/bootstrap_ci.py        # -> reports/classification/bootstrap_ci.* (~30 s)
+.venv/bin/python src/models/classification/feature_selection.py   # -> reports/classification/feature_selection.* (~20 s)
 ```
 
-To use the retention cost model instead of max-F1 for the threshold:
+`train_final.py` defaults to Member 2's base-case per-customer retention economics
+(`src/analytics/config.py`, `src/analytics/kpi.py`). Optional overrides:
 
 ```bash
-.venv/bin/python src/models/classification/train_final.py \
-  --clv 1500 --contact-cost 50 --success-rate 0.3 [--max-contact-share 0.2]   # example numbers only
+# Different Member 2 scenario or call-centre capacity cap:
+.venv/bin/python src/models/classification/train_final.py --econ-case base --max-contact-share 0.20
+
+# Statistical max-F1 placeholder (reproduces model_comparison.json threshold 0.3662):
+.venv/bin/python src/models/classification/train_final.py --threshold-rule max-f1
+
+# Custom flat CLV / contact cost / success rate:
+.venv/bin/python src/models/classification/train_final.py --clv 1500 --contact-cost 50 --success-rate 0.3
 ```
 
 ## Split (`data/splits/splits.csv`)
@@ -181,14 +190,69 @@ What the intervals support:
   move the operating point toward higher recall and lower precision, which costs about 0.03 F1.
   That is a threshold effect, not a better model.
 
+## Probability calibration (`calibration.py`)
+
+Member 2's Streamlit tool compares each customer's predicted churn probability directly against
+their personal break-even probability (`contact_cost / (success_rate * CLV)`). We checked
+calibration on `validation` (n = 1,600) against train-only 5-fold CV post-hoc calibrators
+(OOF Platt scaling, 5-fold CV sigmoid, 5-fold CV isotonic) and imbalance-treated XGBoost variants.
+Full tables: `reports/classification/calibration.md`; plot: `reports/classification/figures/calibration_reliability.png`.
+
+| variant (validation, obs = 20.69%) | mean pred | Brier | log-loss | quantile ECE | cal. slope | Δ Brier vs raw (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Raw XGBoost (final, none) | 19.8% | 0.1056 | 0.3444 | 0.0147 | 0.928 | reference |
+| Raw XGBoost + OOF Platt | 20.0% | 0.1055 | 0.3436 | 0.0137 | 0.993 | -0.00019 [-0.00052, +0.00012] |
+| 5-fold CV Sigmoid | 20.0% | 0.1057 | 0.3432 | 0.0209 | 1.015 | +0.00005 [-0.00087, +0.00099] |
+| 5-fold CV Isotonic | 20.0% | 0.1059 | 0.3428 | 0.0178 | 0.966 | +0.00026 [-0.00091, +0.00143] |
+| XGBoost + SMOTENC | 23.6% | 0.1068 | 0.3452 | 0.0296 | 0.963 | +0.00118 [-0.00199, +0.00413] |
+| XGBoost + class weights | 35.4% | 0.1333 | 0.4203 | 0.1466 | 1.125 | +0.02767 [+0.01972, +0.03471]* |
+
+- **Decision (locked on validation):** keep **raw XGBoost probabilities uncalibrated**. None of
+  the post-hoc calibrators significantly improve validation Brier or log-loss (all 95% paired CIs
+  include zero). By contrast, class-weighted XGBoost inflates mean probability to 35.4% (ECE 0.147),
+  confirming that `treatment="none"` is required for break-even comparisons.
+- **Held-out test check (n = 2,000, obs = 19.15%):** mean pred 20.20%, Brier 0.0936 (BSS 0.395),
+  log-loss 0.3147, quantile ECE 0.0205, calibration slope 0.972.
+
+## Business threshold & sensitivity (`threshold_analysis.py`)
+
+Uses Member 2's per-customer CLV and retention contact cost (`src/analytics/config.py`,
+`src/analytics/kpi.py`) with the training churn rate (20.67%) in CLV so validation and test labels
+never leak. Thresholds are selected on `validation` via `kpi.threshold_curve` (0.01 grid) and
+`kpi.optimal_threshold`, then evaluated once on held-out `test`.
+Full tables: `reports/classification/threshold_analysis.md`; plot: `reports/classification/figures/threshold_economics.png`.
+
+| policy (held-out test, base assumptions) | threshold | flagged % | precision | recall | F1 | cost (EUR) | net value (EUR) | ROI |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Contact nobody | 1.00 | 0.0% | 0.000 | 0.000 | 0.000 | 0 | 0 | 0.00x |
+| Contact everyone | 0.00 | 100.0% | 0.192 | 1.000 | 0.321 | 637,182 | -32,069 | -0.05x |
+| Max-F1 placeholder (val) | 0.3662 | 18.9% | 0.653 | 0.645 | 0.649 | 141,686 | 249,221 | 1.76x |
+| **Business global (val, base)** | **0.20** | **30.2%** | **0.483** | **0.762** | **0.592** | **227,047** | **226,984** | **1.00x** |
+| Business global, 20% capacity cap (val) | 0.33 | 20.8% | 0.614 | 0.666 | 0.639 | 155,308 | 243,062 | 1.57x |
+| Per-customer break-even (`p >= break_even_i`) | per-customer | 24.9% | 0.535 | 0.695 | 0.605 | 204,165 | 231,168 | 1.13x |
+
+- **Flat validation plateau:** on validation, net value varies by <4% across `0.18–0.36`
+  (EUR 219k–228k) while campaign spend drops 35% and ROI climbs from 1.29x to 1.91x. On held-out
+  test—where observed churn is 1.54 pp lower (19.15% vs 20.69%) and customers in `[0.20, 0.35)`
+  churn at 20.5% (just below the 23.3% median break-even)—the unconstrained `0.20` cut-off earns
+  less net value than the 20% capacity-capped (`0.33`) or max-F1 (`0.366`) cut-offs.
+- **Per-customer break-even filter:** skipping zero-balance low-CLV accounts in `[0.20, 0.42)`
+  cuts spend by EUR 23k and lifts ROI to 1.13x, matching Member 2's Streamlit `worth_contacting` rule.
+- **Sensitivity:** validation `t*` spans `0.15–0.36` across joint `high`/`low` scenarios and
+  `0.08–0.41` across one-at-a-time shifts, driven mainly by `offer_success_rate` (`0.09–0.41`) and
+  `offer_cost_share` (`0.08–0.36`). Both should be measured with a control-group A/B test before
+  live deployment.
+
 ## Final model and scoring contract (for the API)
 
 - Model: XGBoost, no imbalance treatment, `profile_only` features, hyperparameters from the
-  comparison. Fitted on `train`; threshold chosen on `validation`. It is the simplest of the
-  three XGBoost setups that tie on validation PR-AUC, and it has the best test precision and F1.
+  comparison. Fitted on `train`; probabilities verified calibrated (kept raw); operating threshold
+  `0.20` chosen on `validation` under Member 2's base retention economics.
 - Files: `models/classification/churn_model.joblib` (sklearn Pipeline: preprocessing + XGBoost)
-  and `churn_model_metadata.json` (threshold, risk bands, input schema, metrics, library versions).
-- Test: ROC-AUC 0.870, PR-AUC 0.717, precision 0.653, recall 0.645, F1 0.649 at threshold 0.366.
+  and `churn_model_metadata.json` (threshold, risk bands, input schema, metrics, business metrics,
+  calibration summary, library versions).
+- Test: ROC-AUC 0.870, PR-AUC 0.717, Brier 0.0936; at business threshold `0.20`: precision 0.483,
+  recall 0.762, F1 0.592, 30.2% flagged, net value EUR 226,984, ROI 1.00x.
 
 ```python
 from scoring import ChurnScorer          # src/models/classification/scoring.py
@@ -196,8 +260,8 @@ scorer = ChurnScorer()
 scorer.score({"customer_id": 15634602, "credit_score": 619, "country": "France", "gender": "Female",
               "age": 42, "tenure": 2, "balance": 0.0, "products_number": 1, "credit_card": 1,
               "active_member": 1, "estimated_salary": 101348.88})
-# [{"customer_id": 15634602, "churn_probability": 0.341787, "predicted_churn": false,
-#   "risk_band": "medium", "threshold": 0.3662, "model_version": "churn-xgb-profile-v1"}]
+# [{"customer_id": 15634602, "churn_probability": 0.341787, "predicted_churn": true,
+#   "risk_band": "high", "threshold": 0.2, "model_version": "churn-xgb-profile-v1"}]
 ```
 
 **Input:** a dict or list of dicts (or a DataFrame via `score_frame`) containing:
@@ -223,16 +287,16 @@ the offending fields; the API should return these as HTTP 422.
 
 | risk band | probability | test customers | test churn rate |
 | --- | --- | ---: | ---: |
-| low | < 0.207 (training base rate) | 1,408 | 6.5% |
-| medium | 0.207 - 0.366 | 214 | 20.6% |
-| high | >= 0.366 (threshold, flagged for action) | 378 | 65.3% |
+| low | < 0.10 (half threshold) | 1,071 | 4.4% |
+| medium | 0.10 - 0.20 (watchlist) | 325 | 13.5% |
+| high | >= 0.20 (business threshold, flagged for action) | 604 | 48.3% |
 
 Runtime dependencies: `scikit-learn==1.10.0`, `xgboost==3.4.1`, `pandas`, `joblib`. Load the
 joblib file with the same scikit-learn and xgboost versions (recorded in the metadata).
 
 **Monitoring note:** the model uses profile fields only, so the login-drift batch gets exactly
-the same scores as the stable batch (mean 0.195, 18.1% flagged in both). Login drift has to be
-detected on the input features; it will not show up in the score distribution.
+the same scores as the stable batch (mean 0.195, 28.3% flagged at threshold 0.20 in both). Login
+drift has to be detected on the input features; it will not show up in the score distribution.
 
 ## Limitation
 

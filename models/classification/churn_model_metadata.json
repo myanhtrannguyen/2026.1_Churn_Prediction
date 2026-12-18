@@ -1,6 +1,6 @@
 {
   "model_version": "churn-xgb-profile-v1",
-  "trained_on": "2026-12-13",
+  "trained_on": "2026-12-18",
   "model": {
     "model": "xgboost",
     "treatment": "none",
@@ -54,21 +54,34 @@
     "as_of_date",
     "batch_id"
   ],
-  "threshold": 0.36623141169548035,
+  "threshold": 0.2,
   "threshold_rule": {
-    "rule": "max F1 on validation (placeholder until retention costs are agreed)"
+    "rule": "max expected net value on validation (Member 2 per-customer economics, 0.01 grid)",
+    "economics_source": "src/analytics/config.py + src/analytics/kpi.py",
+    "case": "base",
+    "clv_churn_rate": 0.20671875,
+    "assumptions": {
+      "net_interest_margin": 0.02,
+      "fee_per_product": 30.0,
+      "horizon_years": 5.0,
+      "discount_rate": 0.1,
+      "contact_cost": 5.0,
+      "offer_cost_share": 0.2,
+      "offer_success_rate": 0.3
+    },
+    "max_contact_share": null
   },
   "risk_bands": {
     "low": [
       0.0,
-      0.20671875
+      0.1
     ],
     "medium": [
-      0.20671875,
-      0.36623141169548035
+      0.1,
+      0.2
     ],
     "high": [
-      0.36623141169548035,
+      0.2,
       1.0
     ]
   },
@@ -77,18 +90,69 @@
     "validation": {
       "roc_auc": 0.8602963058192216,
       "pr_auc": 0.6955473830424515,
-      "precision": 0.6678082191780822,
-      "recall": 0.5891238670694864,
-      "f1": 0.6260032102728732,
-      "flagged_share": 0.1825
+      "precision": 0.5129310344827587,
+      "recall": 0.7190332326283988,
+      "f1": 0.5987421383647799,
+      "flagged_share": 0.29
     },
     "test": {
       "roc_auc": 0.8697197369334632,
       "pr_auc": 0.7170428580118067,
-      "precision": 0.6534391534391535,
-      "recall": 0.6449086161879896,
-      "f1": 0.6491458607095927,
-      "flagged_share": 0.189
+      "precision": 0.48344370860927155,
+      "recall": 0.762402088772846,
+      "f1": 0.5916919959473151,
+      "flagged_share": 0.302
+    }
+  },
+  "business_metrics": {
+    "validation": {
+      "threshold": 0.2,
+      "flagged": 464,
+      "flagged_share": 0.29,
+      "precision": 0.5129310344827587,
+      "recall": 0.7190332326283988,
+      "saved_clv_eur": 404858.9913694207,
+      "cost_eur": 176843.50084000002,
+      "net_value_eur": 228015.4905294207,
+      "roi": 1.289363134332648
+    },
+    "test": {
+      "threshold": 0.2,
+      "flagged": 604,
+      "flagged_share": 0.302,
+      "precision": 0.48344370860927155,
+      "recall": 0.762402088772846,
+      "saved_clv_eur": 454031.68349874235,
+      "cost_eur": 227047.45944000004,
+      "net_value_eur": 226984.22405874231,
+      "roi": 0.999721488267635
+    }
+  },
+  "calibration": {
+    "recalibrated": false,
+    "decision": "Keep raw XGBoost probabilities (well calibrated on validation; post-hoc calibrators do not improve Brier or log-loss significantly).",
+    "report": "reports/classification/calibration.md",
+    "validation": {
+      "obs_rate": 0.206875,
+      "mean_pred": 0.19767014108132572,
+      "brier": 0.10564351411002239,
+      "brier_skill_score": 0.3561374155217556,
+      "log_loss": 0.3443617781542228,
+      "ece_quantile_10": 0.01471446531242691,
+      "ece_uniform_10": 0.02398825120646508,
+      "calibration_slope": 0.9279500332955929,
+      "calibration_intercept": 0.011163754816602606
+    },
+    "test": {
+      "obs_rate": 0.1915,
+      "mean_pred": 0.20203336867887992,
+      "brier": 0.09359525435851557,
+      "brier_skill_score": 0.39548786080973497,
+      "log_loss": 0.3146763181685525,
+      "ece_quantile_10": 0.020493990084971297,
+      "ece_uniform_10": 0.016128255149233158,
+      "calibration_slope": 0.9722811362407834,
+      "calibration_intercept": -0.13780658170129217
     }
   },
   "split": {

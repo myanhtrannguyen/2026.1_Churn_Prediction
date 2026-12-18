@@ -1,0 +1,326 @@
+{
+  "seed": 202502,
+  "train_churn_rate": 0.20671875,
+  "base_assumptions": {
+    "net_interest_margin": 0.02,
+    "fee_per_product": 30.0,
+    "horizon_years": 5.0,
+    "discount_rate": 0.1,
+    "contact_cost": 5.0,
+    "offer_cost_share": 0.2,
+    "offer_success_rate": 0.3
+  },
+  "base_selection": {
+    "threshold": 0.2,
+    "risk_bands": {
+      "low": [
+        0.0,
+        0.1
+      ],
+      "medium": [
+        0.1,
+        0.2
+      ],
+      "high": [
+        0.2,
+        1.0
+      ]
+    },
+    "validation_outcome": {
+      "threshold": 0.2,
+      "flagged": 464,
+      "flagged_share": 0.29,
+      "precision": 0.5129310344827587,
+      "recall": 0.7190332326283988,
+      "saved_clv_eur": 404858.9913694207,
+      "cost_eur": 176843.50084000002,
+      "net_value_eur": 228015.4905294207,
+      "roi": 1.289363134332648
+    }
+  },
+  "max_f1_reference": {
+    "threshold": 0.36623141169548035,
+    "validation_outcome": {
+      "threshold": 0.36623141169548035,
+      "flagged": 292,
+      "flagged_share": 0.1825,
+      "precision": 0.6678082191780822,
+      "recall": 0.5891238670694864,
+      "saved_clv_eur": 334090.6852472385,
+      "cost_eur": 113342.68512000001,
+      "net_value_eur": 220748.00012723848,
+      "roi": 1.9476157627069146
+    }
+  },
+  "test_risk_bands": [
+    {
+      "band": "low",
+      "low": 0.0,
+      "high": 0.1,
+      "n": 1071,
+      "share": 0.5355,
+      "obs_churn_rate": 0.04388422035480859,
+      "mean_pred": 0.041024159640073776,
+      "mean_clv_eur": 3716.992856783501
+    },
+    {
+      "band": "medium",
+      "low": 0.1,
+      "high": 0.2,
+      "n": 325,
+      "share": 0.1625,
+      "obs_churn_rate": 0.13538461538461538,
+      "mean_pred": 0.141669362783432,
+      "mean_clv_eur": 5656.023330089477
+    },
+    {
+      "band": "high",
+      "low": 0.2,
+      "high": 1.0,
+      "n": 604,
+      "share": 0.302,
+      "obs_churn_rate": 0.48344370860927155,
+      "mean_pred": 0.5200120806694031,
+      "mean_clv_eur": 5353.639777670605
+    }
+  ],
+  "test_policies": [
+    {
+      "policy": "Contact nobody",
+      "threshold": 1.01,
+      "threshold_label": "1.00",
+      "flagged": 0,
+      "flagged_share": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "saved_clv_eur": 0.0,
+      "cost_eur": 0.0,
+      "net_value_eur": 0.0,
+      "roi": 0.0,
+      "f1": 0.0
+    },
+    {
+      "policy": "Contact everyone",
+      "threshold": 0.0,
+      "threshold_label": "0.00",
+      "flagged": 2000,
+      "flagged_share": 1.0,
+      "precision": 0.1915,
+      "recall": 1.0,
+      "saved_clv_eur": 605113.1042287408,
+      "cost_eur": 637181.9550000001,
+      "net_value_eur": -32068.850771259284,
+      "roi": -0.050329188577318204,
+      "f1": 0.3214435585396559
+    },
+    {
+      "policy": "Max-F1 placeholder (val)",
+      "threshold": 0.36623141169548035,
+      "threshold_label": "0.3662",
+      "flagged": 378,
+      "flagged_share": 0.189,
+      "precision": 0.6534391534391535,
+      "recall": 0.6449086161879896,
+      "saved_clv_eur": 390906.2560678136,
+      "cost_eur": 141685.54256,
+      "net_value_eur": 249220.7135078136,
+      "roi": 1.7589706684595245,
+      "f1": 0.6491458607095927
+    },
+    {
+      "policy": "Business global (val, base)",
+      "threshold": 0.2,
+      "threshold_label": "0.20",
+      "flagged": 604,
+      "flagged_share": 0.302,
+      "precision": 0.48344370860927155,
+      "recall": 0.762402088772846,
+      "saved_clv_eur": 454031.68349874235,
+      "cost_eur": 227047.45944000004,
+      "net_value_eur": 226984.22405874231,
+      "roi": 0.999721488267635,
+      "f1": 0.5916919959473151
+    },
+    {
+      "policy": "Business global, 20% capacity cap (val)",
+      "threshold": 0.33,
+      "threshold_label": "0.33",
+      "flagged": 415,
+      "flagged_share": 0.2075,
+      "precision": 0.6144578313253012,
+      "recall": 0.6657963446475196,
+      "saved_clv_eur": 398369.2581595739,
+      "cost_eur": 155307.6416,
+      "net_value_eur": 243061.6165595739,
+      "roi": 1.5650332079962115,
+      "f1": 0.6390977443609023
+    },
+    {
+      "policy": "Per-customer break-even (p >= break_even_i)",
+      "threshold": null,
+      "threshold_label": "per-customer",
+      "flagged": 497,
+      "flagged_share": 0.2485,
+      "precision": 0.5352112676056338,
+      "recall": 0.6945169712793734,
+      "saved_clv_eur": 435333.31105696346,
+      "cost_eur": 204165.24544000003,
+      "net_value_eur": 231168.06561696343,
+      "roi": 1.1322596317447133,
+      "f1": 0.6045454545454546
+    }
+  ],
+  "test_bootstrap_diffs": {
+    "business_vs_max_f1": {
+      "diff_eur": -22236.489449071185,
+      "ci_low_eur": -42691.574988273744,
+      "ci_high_eur": -1808.9028217273476,
+      "excludes_zero": true
+    },
+    "personalized_vs_business": {
+      "diff_eur": 4183.84155822102,
+      "ci_low_eur": -7080.308257464007,
+      "ci_high_eur": 14667.189812899702,
+      "excludes_zero": false
+    }
+  },
+  "joint_cases": [
+    {
+      "case": "low",
+      "val_threshold": 0.36,
+      "val_net_value_eur": 36853.89085280819,
+      "val_flagged_share": 0.185,
+      "test": {
+        "threshold": 0.36,
+        "flagged": 382,
+        "flagged_share": 0.191,
+        "precision": 0.6465968586387435,
+        "recall": 0.6449086161879896,
+        "saved_clv_eur": 76983.15029055679,
+        "cost_eur": 36148.82074,
+        "net_value_eur": 40834.32955055679,
+        "roi": 1.129617196761611
+      }
+    },
+    {
+      "case": "base",
+      "val_threshold": 0.2,
+      "val_net_value_eur": 228015.4905294207,
+      "val_flagged_share": 0.29,
+      "test": {
+        "threshold": 0.2,
+        "flagged": 604,
+        "flagged_share": 0.302,
+        "precision": 0.48344370860927155,
+        "recall": 0.762402088772846,
+        "saved_clv_eur": 454031.68349874235,
+        "cost_eur": 227047.45944000004,
+        "net_value_eur": 226984.22405874231,
+        "roi": 0.999721488267635
+      }
+    },
+    {
+      "case": "high",
+      "val_threshold": 0.15,
+      "val_net_value_eur": 596090.6619623234,
+      "val_flagged_share": 0.373125,
+      "test": {
+        "threshold": 0.15,
+        "flagged": 729,
+        "flagged_share": 0.3645,
+        "precision": 0.43209876543209874,
+        "recall": 0.8224543080939948,
+        "saved_clv_eur": 1192913.365133168,
+        "cost_eur": 624119.4055799999,
+        "net_value_eur": 568793.959553168,
+        "roi": 0.9113543890284626
+      }
+    }
+  ],
+  "one_at_a_time": [
+    {
+      "assumption": "net_interest_margin",
+      "value_low": 0.01,
+      "value_base": 0.02,
+      "value_high": 0.03,
+      "threshold_low": 0.2,
+      "test_net_low_eur": 115399.80957796403,
+      "test_flagged_share_low": 0.302,
+      "threshold_high": 0.2,
+      "test_net_high_eur": 338568.6385395209,
+      "test_flagged_share_high": 0.302
+    },
+    {
+      "assumption": "fee_per_product",
+      "value_low": 15.0,
+      "value_base": 30.0,
+      "value_high": 50.0,
+      "threshold_low": 0.2,
+      "test_net_low_eur": 223566.52651014953,
+      "test_flagged_share_low": 0.302,
+      "threshold_high": 0.2,
+      "test_net_high_eur": 231541.1541235329,
+      "test_flagged_share_high": 0.302
+    },
+    {
+      "assumption": "horizon_years",
+      "value_low": 3.0,
+      "value_base": 5.0,
+      "value_high": 7.0,
+      "threshold_low": 0.36,
+      "test_net_low_eur": 160042.41712957234,
+      "test_flagged_share_low": 0.191,
+      "threshold_high": 0.15,
+      "test_net_high_eur": 268655.01030918746,
+      "test_flagged_share_high": 0.3645
+    },
+    {
+      "assumption": "discount_rate",
+      "value_low": 0.08,
+      "value_base": 0.1,
+      "value_high": 0.12,
+      "threshold_low": 0.15,
+      "test_net_low_eur": 224431.24895411107,
+      "test_flagged_share_low": 0.3645,
+      "threshold_high": 0.2,
+      "test_net_high_eur": 216001.24952212037,
+      "test_flagged_share_high": 0.302
+    },
+    {
+      "assumption": "contact_cost",
+      "value_low": 2.0,
+      "value_base": 5.0,
+      "value_high": 10.0,
+      "threshold_low": 0.19,
+      "test_net_low_eur": 233004.45419886697,
+      "test_flagged_share_low": 0.3085,
+      "threshold_high": 0.2,
+      "test_net_high_eur": 223964.22405874231,
+      "test_flagged_share_high": 0.302
+    },
+    {
+      "assumption": "offer_cost_share",
+      "value_low": 0.1,
+      "value_base": 0.2,
+      "value_high": 0.3,
+      "threshold_low": 0.08,
+      "test_net_low_eur": 337230.7935205036,
+      "test_flagged_share_low": 0.5185,
+      "threshold_high": 0.36,
+      "test_net_high_eur": 176687.3316278136,
+      "test_flagged_share_high": 0.191
+    },
+    {
+      "assumption": "offer_success_rate",
+      "value_low": 0.15,
+      "value_base": 0.3,
+      "value_high": 0.45,
+      "threshold_low": 0.41,
+      "test_net_low_eur": 59592.3730444564,
+      "test_flagged_share_low": 0.172,
+      "threshold_high": 0.09,
+      "test_net_high_eur": 424307.9183171375,
+      "test_flagged_share_high": 0.4885
+    }
+  ]
+}
