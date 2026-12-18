@@ -11,6 +11,7 @@ python3 -m venv .venv
 .venv/bin/python src/models/classification/train_final.py         # -> models/classification/churn_model.* (base business threshold)
 .venv/bin/python src/models/classification/calibration.py         # -> reports/classification/calibration.* + reliability figure
 .venv/bin/python src/models/classification/threshold_analysis.py  # -> reports/classification/threshold_analysis.* + economics figure
+.venv/bin/python src/models/classification/explain_model.py       # -> reports/classification/model_explanation.* + 3 SHAP figures
 .venv/bin/python src/models/classification/bootstrap_ci.py        # -> reports/classification/bootstrap_ci.* (~30 s)
 .venv/bin/python src/models/classification/feature_selection.py   # -> reports/classification/feature_selection.* (~20 s)
 ```
@@ -242,6 +243,27 @@ Full tables: `reports/classification/threshold_analysis.md`; plot: `reports/clas
   `0.08–0.41` across one-at-a-time shifts, driven mainly by `offer_success_rate` (`0.09–0.41`) and
   `offer_cost_share` (`0.08–0.36`). Both should be measured with a control-group A/B test before
   live deployment.
+
+## Model explanation (`explain_model.py`)
+
+Exact native XGBoost TreeSHAP (`pred_contribs=True` and `pred_interactions=True`) summed back to
+the 10 original profile features (`max |sigmoid(sum(SHAP) + base) - predict_proba| = 5.96e-07`),
+cross-checked with held-out test permutation importance (PR-AUC drop).
+Full report: `reports/classification/model_explanation.md`; figures: `shap_summary.png`,
+`shap_dependence.png`, and `shap_case_studies.png`.
+
+- **Top global drivers (held-out test, n = 2,000):** `age` (`mean|SHAP| = 0.87`, Δ PR-AUC `+0.261`),
+  `products_number` (`0.84`, `+0.283`), `active_member` (`0.42`, `+0.091`), `balance` (`0.28`, `+0.048`),
+  `gender` (`0.27`, `+0.006`), and `country` (`0.26`, `+0.045`). `credit_score`, `estimated_salary`,
+  `tenure`, and `credit_card` contribute negligible permutation PR-AUC.
+- **Why XGBoost beats Logistic Regression by +0.10 PR-AUC:** strong non-monotonic effects
+  (`age` peaks at 51–60 with 56% churn then drops to 25% at 61+; `products_number` is U-shaped with
+  2 products safest at 7% and 3–4 at 84%–100%) plus three major pairwise interactions:
+  `balance × products_number` (`0.369`), `balance × country` (`0.206`), and `age × active_member`
+  (`0.202`, active membership sharply cushions churn among 50+ customers).
+- **Local case studies:** `shap_case_studies.png` breaks down 3 real test customers—high risk
+  (`15744873`, 78.7%), medium watchlist (`15695492`, 15.4%), and low risk (`15575748`, 2.8%)—so
+  Member 2 can illustrate single-customer interpretability in the slides.
 
 ## Final model and scoring contract (for the API)
 
