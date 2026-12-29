@@ -24,7 +24,9 @@ def css() -> str:
 
 
 def topbar(status: dict) -> str:
-    if not status.get("ok"):
+    if status.get("starting"):
+        state, text = "warn", "Prediction service is starting"
+    elif not status.get("ok"):
         state, text = "bad", "Prediction service unreachable"
     elif status.get("mock"):
         version = status.get("model_version", "")

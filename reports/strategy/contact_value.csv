@@ -1,0 +1,9 @@
+policy,persona,contacted,precision,recall,saved_clv_eur,cost_eur,net_value_eur,roi
+Contact every high-risk customer,All personas,604,0.4834,0.7624,454031.6835,227047.4594,226984.2241,0.9997
+Contact every high-risk customer,Core Steady Banking Users,460,0.4696,0.7633,339526.5126,176499.4333,163027.0793,0.9237
+Contact every high-risk customer,High-Activity Digital Loyalists,98,0.5408,0.7794,74595.9145,33261.1399,41334.7746,1.2427
+Contact every high-risk customer,High-Friction Service Risk,46,0.5,0.7188,39909.2564,17286.8862,22622.3702,1.3086
+Contact only where the offer pays off,All personas,497,0.5352,0.6945,435333.3111,204165.2454,231168.0656,1.1323
+Contact only where the offer pays off,Core Steady Banking Users,378,0.5185,0.6926,326036.1211,157600.7359,168435.3852,1.0687
+Contact only where the offer pays off,High-Activity Digital Loyalists,80,0.6125,0.7206,73351.5033,30822.6074,42528.8959,1.3798
+Contact only where the offer pays off,High-Friction Service Risk,39,0.5385,0.6562,35945.6866,15741.9021,20203.7844,1.2834

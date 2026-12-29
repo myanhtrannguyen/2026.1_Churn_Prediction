@@ -1,0 +1,8 @@
+check,action,before,after
+Missing customer ID or churn label,Remove the row,0,0
+Missing feature value,Keep blank; the model fills it from training data,0,0
+Exact duplicate rows,Keep one copy,0,0
+Rows sharing an ID but not the same values,Remove all of them for review,0,0
+Inconsistent category spelling,Map to the standard name,0,0
+Invalid values,Replace with blank,0,0
+Rows in the table,,10000,10000

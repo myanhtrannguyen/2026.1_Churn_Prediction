@@ -1,0 +1,5 @@
+table,rows,repeated_keys,negative_values,blank_cells,blank_columns
+transactions,506854,0,0,0,
+customer_monthly_activity,60000,0,0,0,
+customer_features,10000,0,0,14,recency_days
+monitoring_batches,2000,0,0,12,recency_days

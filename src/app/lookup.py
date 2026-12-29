@@ -5,6 +5,7 @@ Pure functions (no Streamlit import) so they can be unit tested.
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,9 +13,12 @@ from pathlib import Path
 import pandas as pd
 
 from analytics import kpi
-from analytics.data_loading import find_generated_dir, load_raw
+from analytics.config import REPO_ROOT
+from analytics.data_loading import find_generated_dir
 from analytics.eda_stats import age_band
 from app.api_client import Prediction
+
+MODEL_METADATA = REPO_ROOT / "models" / "classification" / "churn_model_metadata.json"
 
 # Columns sent to the API. The churn label is never sent and never shown to staff.
 RECORD_COLUMNS = (
@@ -57,8 +61,9 @@ def load_customers(run_dir: Path | None = None) -> pd.DataFrame:
 
 
 def overall_churn_rate() -> float:
-    """Observed churn rate, used as the retention term of the CLV estimate."""
-    return kpi.churn_rate(load_raw()["churn"])
+    """Churn rate used in the CLV estimate: the training rate, as in the model's own reports."""
+    metadata = json.loads(MODEL_METADATA.read_text(encoding="utf-8"))
+    return metadata["threshold_rule"]["clv_churn_rate"]
 
 
 def parse_customer_id(text: str) -> int:
@@ -114,16 +119,23 @@ GENERIC_ACTIONS = {
     "medium": "Send an in-app or e-mail nudge and review product fit at the next contact.",
     "low": "No retention action. Keep the customer in standard communications.",
 }
-LOW_VALUE_HIGH_RISK = "High churn risk but low expected value: use a low-cost automated message instead of an agent call."
+LOW_VALUE_HIGH_RISK = (
+    "Send an automated message instead of calling. The churn risk is high, but a personal offer "
+    "is expected to cost more than it saves for this customer."
+)
 
 
 def choose_action(prediction: Prediction, value: ValueContext) -> tuple[str, str]:
-    """(action text, source). The API's own suggestion wins; otherwise a generic rule is used."""
-    if prediction.suggested_action:
-        return prediction.suggested_action, "Prediction API"
+    """(action text, source).
+
+    The API chooses the action from persona and risk band. It does not know the business
+    assumptions, so the app replaces a costly high-risk action when it is not worth its cost.
+    """
     if prediction.risk_band == "high" and not value.worth_contacting:
-        return LOW_VALUE_HIGH_RISK, "Generic rule (risk band and estimated value)"
-    return GENERIC_ACTIONS[prediction.risk_band], "Generic rule (risk band)"
+        return LOW_VALUE_HIGH_RISK, "Cost check on estimated customer value"
+    if prediction.suggested_action:
+        return prediction.suggested_action, "Retention policy for this segment and risk level"
+    return GENERIC_ACTIONS[prediction.risk_band], "General rule for this risk level"
 
 
 def _days_ago(days: int) -> str:

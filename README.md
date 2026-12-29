@@ -1,69 +1,98 @@
 # Customer Churn Prediction and Segmentation for a Digital Bank
 
-This Business Analytics group project explores which bank customers are at risk of churn and how behavioral segments can guide retention actions. It extends 10,000 Kaggle customer profiles with six months of simulated transactions, app logins, and complaints.
+Which bank customers are likely to leave, and how should the bank contact them? This group project for the course Business Analytics answers this with a churn model, three customer personas, a prediction API, a lookup app for bank staff and monthly monitoring.
 
-The repository currently contains data generation, data dictionaries, exploratory analysis, and validation notebooks. The standalone churn and segmentation models, customer lookup app, and cloud deployment are planned. The verification notebook includes offline modeling and monitoring experiments.
+| Live service | Link |
+|---|---|
+| Staff lookup app | not deployed yet ([guide](docs/deployment.md)) |
+| Prediction API | not deployed yet ([guide](docs/deployment.md)) |
 
-## Data
+![How data moves through the system](reports/summary_figures/01_architecture.png)
 
-The [Kaggle Bank Customer Churn Prediction dataset](https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset) provides the original customer profiles and churn labels. The [raw data dictionary](data/raw/data_dictionary.json) describes all 12 source columns. The observed churn rate is 20.37% (2,037 of 10,000 customers).
+**Results on 2,000 test customers**
 
-The reference simulation uses seed `202501` and covers January through June 2025. The monitoring extension continues through July for a matched group of holdout customers.
+- The model selects 30% of the customers and finds 76% of those who leave (ROC-AUC 0.870).
+- Age, number of products and activity matter most. Customers aged 50 to 59 leave most often (56%).
+- The churn score decides who is contacted; the persona decides how.
 
-| Generated table | Rows in the reference run | Contents |
-| --- | ---: | --- |
-| `transactions.csv` | 506,854 | Transaction dates, types, channels, and amounts in EUR cents |
-| `customer_monthly_activity.csv` | 60,000 | Monthly login and complaint counts for every customer |
-| `customer_features.csv` | 10,000 | Original profiles, recency, frequency, monetary value, channel shares, and activity trends |
-| `monitoring_batches.csv` | 2,000 | Stable and login-drift batches with 1,000 matching customers each |
+The profiles and churn labels are real data from [Kaggle](https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset). Transactions, logins and complaints are **simulated** and do not explain why customers leave. All money values are estimates based on team assumptions.
 
-Each run includes a data dictionary and a metadata file with the generator version, seeds, parameters, and holdout IDs. Join the Kaggle `churn` label by `customer_id` for model training and evaluation. The label's observation date and prediction horizon are unconfirmed. The simulated behaviors reflect the documented scenario assumptions.
+## Start here
 
-## Run locally
+| You want to see | Open |
+|---|---|
+| All results, limits and the demo plan | [Project summary](docs/project_summary.md) |
+| What to do for each customer group | [Retention strategy](docs/business/retention_strategy.md) |
+| Every table and column | [Data dictionary](docs/data_dictionary.md) ([Excel](docs/data_dictionary.xlsx)) |
+| Cleaning decisions with counts | [Data cleaning](docs/data_cleaning.md) |
+| How realistic the simulated data is | [Synthetic data realism](docs/synthetic_data_realism.md) |
+| Exploration of the data | [EDA findings](reports/eda/eda_findings.md) |
+| Model comparison and threshold | [Model comparison](reports/classification/model_comparison.md), [threshold analysis](reports/classification/threshold_analysis.md) |
+| Personas | [Segmentation report](reports/segmentation/segmentation_report.md) |
+| Monitoring | [Report](reports/monitoring/monitoring_report.md), [dashboard notebook](src/monitoring/monitoring_dashboard.ipynb) |
+| Business assumptions | [KPI definitions](docs/business/kpi_definitions.md) |
 
-Run the following commands from the repository root. The generator uses the Python standard library.
+## Install
 
-```bash
-python3 src/data_preprocess/generate/generate_data.py \
-  --input "data/raw/Bank Customer Churn Prediction.csv" \
-  --output-dir data/generate
-```
-
-The generator prints the path to a new `data/generate/run-*` directory. To open the notebooks in JupyterLab, install the analysis dependencies in a virtual environment.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install jupyterlab numpy pandas matplotlib seaborn
-python -m jupyter lab
-```
-
-1. Open the [raw EDA notebook](src/data_preprocess/raw/EDA.ipynb) to explore the Kaggle profiles and churn labels.
-2. Open the [generated-data EDA notebook](src/data_preprocess/generate/generated_data_eda.ipynb) to explore the simulated tables and compare the monitoring batches.
-3. Run the [verification notebook](src/data_preprocess/generate/verify_generated_data.ipynb) for schema and key checks, independent feature recomputation, and distribution diagnostics. Install `scikit-learn` and `scipy` in the same environment and set `RUN_EXPERIMENTS = True` to enable the sensitivity, modeling, and independent monitoring trials.
-
-The generated-data notebooks automatically select the most recently modified complete run under `data/generate/`. Set `RUN_DIR` in either notebook to analyze a specific run.
-
-## Project documentation
-
-| Document | What it covers |
-| --- | --- |
-| [Course assignment](docs/assiginment/Business_Analytics_Project_Announcement.pdf) | Required modules, deliverables, and evaluation criteria |
-| [Team responsibilities](assign.txt) | Role assignments, handoffs, and checkpoints |
-| [Generation plan](docs/generate_data_plan/generate_plan.md) | Simulation assumptions, feature formulas, and monitoring scenarios |
-| [Verification plan](docs/generate_data_plan/verify_plan.md) | Technical checks, reference evidence, and sensitivity tests |
-| [KPI definitions and retention decision](docs/business/kpi_definitions.md) | Decision rule, KPIs, estimated CLV and retention-cost assumptions (observed vs estimated), sensitivity |
-| [EDA findings](reports/eda/eda_findings.md), [figures](reports/eda/figures) and [tables](reports/eda/tables) | Reproducible EDA: `python src/analytics/make_eda_report.py` ([analytics README](src/analytics/README.md)) |
-| [Staff lookup tool](src/app/README.md) | Streamlit app, prediction API contract and mock API |
-| [Raw data insights](docs/eda/eda_raw_insights.txt) and [generated data insights](docs/eda/eda_generated_insights.txt) | Main EDA findings for the original profiles and simulated behavior |
-
-## Analytics and staff lookup (Member 2)
+Python 3.12, from the repository root:
 
 ```bash
-python3.12 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements-analytics.txt
-python src/analytics/make_eda_report.py        # figures, tables and eda_findings.md under reports/eda/
-python -m pytest tests                         # unit tests for KPIs, EDA statistics and the app
-python src/app/mock_api.py --port 8000 &       # stand-in API until the real service is deployed
-API_BASE_URL=http://127.0.0.1:8000 streamlit run src/app/streamlit_app.py
+python3.12 -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+python -m pip install -r requirements-dev.txt
 ```
+
+On macOS, XGBoost also needs `brew install libomp`.
+
+## Run the app
+
+Use two terminals, both in the repository root with the environment active:
+
+```bash
+uvicorn src.api.main:app --port 8000               # terminal 1: API, documentation at /docs
+streamlit run src/app/streamlit_app.py             # terminal 2: app, uses http://127.0.0.1:8000
+```
+
+Try customer `15744873` (high risk), `15695492` (medium) or `15575748` (low).
+
+## Run the tests
+
+```bash
+python -m pytest
+```
+
+## Rebuild the results
+
+The results are already in the repository. Each command overwrites its own files.
+
+| Step | Command | Output |
+|---|---|---|
+| Data dictionary | `python src/data_preprocess/export_data_dictionary.py` | `docs/data_dictionary.*` |
+| Cleaning counts | `python src/data_preprocess/clean_profiles.py` | `reports/cleaning/` |
+| Check of the simulated data | `python src/data_preprocess/check_realism.py` | `reports/realism/` |
+| Exploration | `python src/analytics/make_eda_report.py` | `reports/eda/` |
+| Churn model | see [its README](src/models/classification/README.md) | `models/classification/`, `reports/classification/` |
+| Personas | `python src/models/segmentation/train_segmentation.py` | `models/segmentation/`, `reports/segmentation/` |
+| Strategy tables | `python src/analytics/strategy.py` | `reports/strategy/` |
+| Summary figures 01 to 03 | `python src/analytics/summary_figures.py` | `reports/summary_figures/` |
+| Monitoring | `python src/monitoring/run_monitoring.py` | `reports/monitoring/` |
+
+New simulated data can be generated with the standard library only. It is written to a new folder `data/generate/run-*`, and the delivered data is not changed:
+
+```bash
+python src/data_preprocess/generate/generate_data.py \
+  --input "data/raw/Bank Customer Churn Prediction.csv" --output-dir data/generate
+```
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| `data/` | Kaggle file, simulated tables, train/validation/test split |
+| `docs/` | Documents, assignment and generation plan |
+| `models/` | Trained models, personas and retention actions |
+| `reports/` | Results: tables, figures and reports |
+| `src/` | Code: data, analytics, models, API, app, monitoring |
+| `tests/` | Automated tests |
+
+Team roles are in [assign.txt](assign.txt), and the course brief is in [docs/assiginment](docs/assiginment/Business_Analytics_Project_Announcement.pdf).

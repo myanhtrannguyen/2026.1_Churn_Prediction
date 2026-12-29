@@ -7,7 +7,7 @@ Status tags used throughout:
 
 - **Observed**: measured in the Kaggle data.
 - **Derived**: computed from observed values with a stated formula.
-- **Estimated**: a business assumption that is not in the data. The team must agree these values; they change with the bank's economics.
+- **Estimated**: a business assumption that is not in the data. These values change with the bank's economics.
 
 ## 1. The retention decision
 
@@ -32,7 +32,7 @@ Equivalently, contact when `P(churn)` is above the customer's **break-even proba
 break_even = (contact_cost + offer_cost_share x annual_margin) / (offer_success_rate x CLV)
 ```
 
-For valuable customers this tends to a constant of `offer_cost_share / (offer_success_rate x lifetime_factor)`. Under base assumptions that is about 23%, so a single model threshold near 0.23 is a sensible starting point, and it is higher for low-value customers (see section 5). This replaces the placeholder "maximum F1" threshold in the classification model.
+For valuable customers this tends to a constant of `offer_cost_share / (offer_success_rate x lifetime_factor)`. Under base assumptions that is about 23%, and it is higher for low-value customers (see section 5). The model uses one threshold for everybody, **0.20**, which gave the highest net value on the validation customers ([threshold analysis](../../reports/classification/threshold_analysis.md)). The app then checks each customer's own break-even probability before it recommends a personal offer.
 
 ## 2. KPI table
 
@@ -51,7 +51,7 @@ For valuable customers this tends to a constant of `offer_cost_share / (offer_su
 | Net value | `saved CLV - campaign cost` | EUR | | Estimated |
 | ROI | `net value / campaign cost` | ratio | | Estimated |
 
-The CLV retention term uses the overall churn rate (20.37%). The Kaggle label's observation window is unconfirmed, so this treats the label as a 12-month outcome. If the window is different, the lifetime factor changes.
+The CLV retention term uses the overall churn rate (20.37%) in the exploration. The model's threshold, the strategy tables and the app use the churn rate of the training customers (20.67%), so that no test labels are used. The Kaggle label's observation window is unconfirmed, so this treats the label as a 12-month outcome. If the window is different, the lifetime factor changes.
 
 ## 3. Assumptions (all Estimated)
 
@@ -74,7 +74,7 @@ The CLV retention term uses the overall churn rate (20.37%). The Kaggle label's 
 - **Horizon, 3 / 5 / 7 years.** Long enough for a current-account relationship to pay back an incentive, short enough not to count margin the bank cannot plan for. The literature gives no standard value [S5].
 - **Net interest margin and discount rate.** Anchored to ECB figures, see below.
 
-"Low" and "high" refer to the number, not to a favourable outcome. Each sensitivity case moves all inputs together, so the range is a stress test, not a confidence interval. These values are not calibrated to any real bank and need team agreement before they are quoted in the final report.
+"Low" and "high" refer to the number, not to a favourable outcome. Each sensitivity case moves all inputs together, so the range is a stress test, not a confidence interval. These values are not calibrated to any real bank. Quote them as assumptions.
 
 ### Sources and cross-check
 
@@ -141,8 +141,8 @@ Each row sets one input to its low or high value and keeps the others at base. T
 
 ## 6. How this connects to the model team
 
-- Member 3 can choose the operating threshold on the **validation** set by maximising net value with `kpi.threshold_curve` and `kpi.optimal_threshold`, instead of maximising F1. Inputs: validation labels, validation scores, and `kpi.clv` / `kpi.contact_cost_eur` computed from each customer's balance and products.
-- The test set stays untouched for the final evaluation.
+- The operating threshold (0.20) was chosen on the **validation** set by maximising net value with `kpi.threshold_curve` and `kpi.optimal_threshold`, instead of maximising F1.
+- The test set was used only for the final evaluation. The results per persona and risk band are in [retention_strategy.md](retention_strategy.md).
 - The Streamlit tool shows the model's risk band from the prediction API; the break-even probability is shown alongside as business context.
 
 ## 7. Limits

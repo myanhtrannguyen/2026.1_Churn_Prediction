@@ -1,0 +1,10 @@
+segment,persona,risk_band,customers,churned,churn_rate,ci_low,ci_high,small_group,action
+0,High-Friction Service Risk,low,101,5,0.0495,0.0213,0.1107,True,No retention offer. Make sure recent complaints are closed.
+0,High-Friction Service Risk,medium,31,4,0.129,0.0513,0.2885,True,Send a service follow-up message with a direct contact for any open problem. No offer yet.
+0,High-Friction Service Risk,high,46,23,0.5,0.3612,0.6388,True,"Call within 48 hours. Solve the customer's open complaint first, then make a personal retention offer."
+1,Core Steady Banking Users,low,794,34,0.0428,0.0308,0.0592,False,No retention action. Keep the customer in normal communication.
+1,Core Steady Banking Users,medium,238,33,0.1387,0.1005,0.1883,True,Send an app or e-mail message about a product that fits the customer. No offer yet.
+1,Core Steady Banking Users,high,460,216,0.4696,0.4244,0.5152,False,"Call within 48 hours with a personal retention offer, such as a fee waiver or a better savings rate."
+2,High-Activity Digital Loyalists,low,176,8,0.0455,0.0232,0.0871,True,No retention action. The customer can receive the usual savings or investment suggestions.
+2,High-Activity Digital Loyalists,medium,56,7,0.125,0.0619,0.2363,True,Send an in-app message about useful features and loyalty benefits. No offer yet.
+2,High-Activity Digital Loyalists,high,98,53,0.5408,0.4425,0.6361,True,Send a personal retention offer in the app and follow up by phone within 48 hours.

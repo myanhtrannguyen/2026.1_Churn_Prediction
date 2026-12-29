@@ -14,9 +14,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
 
+from analytics.data_loading import load_raw  # noqa: E402
 from app import components as ui  # noqa: E402
 from app import lookup  # noqa: E402
-from app.api_client import ApiError, ApiUnavailable, PredictionClient, resolve_base_url  # noqa: E402
+from app.api_client import (  # noqa: E402
+    ApiError,
+    ApiStarting,
+    ApiUnavailable,
+    PredictionClient,
+    resolve_base_url,
+)
 
 st.set_page_config(page_title="Retention Desk", layout="wide", initial_sidebar_state="collapsed")
 
@@ -28,7 +35,7 @@ def customers():
 
 @st.cache_data(show_spinner=False)
 def raw_data():
-    return lookup.load_raw()
+    return load_raw()
 
 
 @st.cache_data(show_spinner=False)
@@ -40,6 +47,8 @@ def churn_rate() -> float:
 def api_status(base_url: str) -> dict:
     try:
         return {"ok": True, **PredictionClient(base_url, timeout=3).health()}
+    except ApiStarting:
+        return {"ok": False, "starting": True}
     except ApiError as exc:
         return {"ok": False, "error": str(exc)}
 
@@ -47,6 +56,9 @@ def api_status(base_url: str) -> dict:
 def html(fragment: str) -> None:
     st.markdown(fragment, unsafe_allow_html=True)
 
+
+# Test customers with high, medium and low risk, and one whose offer would cost more than it saves.
+EXAMPLE_IDS = (15744873, 15695492, 15575748, 15684181)
 
 PROFILE_ITEMS = (
     ("Age", lambda r: f"{int(r['age'])}"),
@@ -81,19 +93,20 @@ def show_result(customer_id, row, prediction) -> None:
 def main() -> None:
     html(ui.css())
     base_url = resolve_base_url(st.secrets)
-    html(ui.topbar(api_status(base_url)))
+    topbar = st.empty()
+    status = api_status(base_url)
+    topbar.markdown(ui.topbar(status), unsafe_allow_html=True)
     html(
         "<div class='rd-h1'>Customer lookup</div>"
         "<div class='rd-sub'>Check a customer's churn risk and the recommended retention action.</div>"
     )
 
     data = customers()
-    examples = data.index[:5].tolist()
     with st.form("lookup", border=False):
         field, button = st.columns([4, 1], vertical_alignment="bottom")
-        text = field.text_input("Customer ID", placeholder=f"For example {examples[0]}")
+        text = field.text_input("Customer ID", placeholder=f"For example {EXAMPLE_IDS[0]}")
         submitted = button.form_submit_button("Look up")
-    html(f"<div class='rd-hint'>Sample IDs: {', '.join(str(i) for i in examples)}</div>")
+    html(f"<div class='rd-hint'>Sample IDs: {', '.join(str(i) for i in EXAMPLE_IDS)}</div>")
 
     if submitted:
         try:
@@ -105,7 +118,12 @@ def main() -> None:
             html(ui.alert(str(exc), "warn"))
         else:
             try:
-                with st.spinner("Scoring customer"):
+                message = (
+                    "Scoring customer"
+                    if status["ok"]
+                    else "The prediction service is waking up. This can take about a minute."
+                )
+                with st.spinner(message):
                     prediction = PredictionClient(base_url).predict(lookup.build_record(row))
             except ApiUnavailable:
                 html(
@@ -121,6 +139,9 @@ def main() -> None:
                     + ui.sheet(details(row))
                 )
             else:
+                if not status["ok"]:  # it has answered now, so refresh the status line
+                    api_status.clear()
+                    topbar.markdown(ui.topbar(api_status(base_url)), unsafe_allow_html=True)
                 show_result(customer_id, row, prediction)
 
     html(

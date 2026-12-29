@@ -1,0 +1,7 @@
+# Everything needed to run the whole project and all tests (Python 3.12).
+# macOS also needs OpenMP for XGBoost: brew install libomp
+-r requirements-analytics.txt
+-r src/api/requirements.txt
+imbalanced-learn==0.14.2
+openpyxl==3.1.5
+httpx==0.29.0
