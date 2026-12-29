@@ -1,5 +1,7 @@
 # Deployment guide
 
+Live since 30 December 2026: [staff app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/) and [API](https://two026-1-churn-prediction.onrender.com/docs). On that day the live API gave the same scores as the offline model for all 2,000 test customers.
+
 Two free services are needed. Deploy the API first, because the app needs its address.
 
 | Part | Host | Start file |
@@ -51,7 +53,7 @@ API_BASE_URL = "https://<name>.onrender.com"
 4. Choose **Deploy**. The Python version cannot be changed later without deleting the app.
 5. Look up customer `15744873`. The app must show 79% and high risk.
 
-If the repository is not in the list, your GitHub account does not have enough access to it. Ask the owner to deploy, or fork the repository and deploy the fork.
+Streamlit needs admin rights on the repository. If it says that you do not have them, ask the owner to deploy, or fork the repository and deploy the fork. A fork does not follow the original by itself: press **Sync fork** on GitHub after each change.
 
 ## 4. After deployment
 

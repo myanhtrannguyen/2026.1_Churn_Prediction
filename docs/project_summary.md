@@ -21,7 +21,7 @@ This page collects the main results of all modules, the file each number comes f
 | 4. Features | Recency, frequency, monetary value, channel shares and 3-month trends. Encoding, scaling and SMOTE are fitted on training data only | [feature_selection.md](../reports/classification/feature_selection.md) |
 | 5. Churn model | XGBoost: ROC-AUC 0.870, PR-AUC 0.717. At threshold 0.20: precision 48%, recall 76%, F1 0.592. Logistic regression: ROC-AUC 0.842, PR-AUC 0.617 | [model_comparison.md](../reports/classification/model_comparison.md), [threshold_analysis.md](../reports/classification/threshold_analysis.md) |
 | 5. Segmentation | K-means with 3 groups: silhouette 0.363, stability 0.985. Groups of 75%, 16% and 9% of customers | [segmentation_report.md](../reports/segmentation/segmentation_report.md) |
-| 6. Deployment | API and staff app. API scores equal the offline scores for all 2,000 test customers | [deployment.md](deployment.md) |
+| 6. Deployment | [Staff app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/) and [API](https://two026-1-churn-prediction.onrender.com/docs) are live. Live API scores equal the offline scores for all 2,000 test customers | [deployment.md](deployment.md) |
 | 7. Monitoring | 20 columns checked per batch, plus ROC-AUC and F1. Two normal batches: no alert. Login drop: alert. Stress test: retrain | [monitoring_report.md](../reports/monitoring/monitoring_report.md) |
 | 8. Strategy | Contacting high-risk customers where the offer pays off: 497 customers, cost EUR 204,165, net value EUR 231,168 under our assumptions | [retention_strategy.md](business/retention_strategy.md) |
 
@@ -70,7 +70,7 @@ Before the demo, open the app and look up one customer, because the free API nee
 | 3 | 15575748 | 3%, low risk, same persona: no action. The action follows the risk |
 | 4 | 15684181 | 42%, high risk, but a customer value of only EUR 87: the app replaces the call with an automated message and explains why |
 | 5 | 99999999 | Unknown ID: a clear message instead of an error |
-| 6 | | Open the API address: `/docs` shows the documented endpoints |
+| 6 | | Open the [API documentation](https://two026-1-churn-prediction.onrender.com/docs) and show the endpoints |
 | 7 | | Monitoring notebook: normal batches, login drop and stress test |
 
 If the internet or the API fails, run both parts locally (see the [README](../README.md)) or show the screenshots in `reports/summary_figures/`.
@@ -97,7 +97,7 @@ If the internet or the API fails, run both parts locally (see the [README](../RE
 | Three classifiers, metrics on held-out data | Done | `reports/classification/model_comparison.md` |
 | Clustering with named personas, churn by segment | Done | `reports/segmentation/`, `reports/strategy/` |
 | API and staff interface | Done | `src/api/`, `src/app/` |
-| Live links | **Open** | follow `docs/deployment.md` |
+| Live links | Done | [app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/), [API](https://two026-1-churn-prediction.onrender.com/docs) |
 | Monitoring notebook with drift and performance triggers | Done | `src/monitoring/monitoring_dashboard.ipynb` |
 | Recommendations by segment, limits, next steps | Material ready | `docs/business/retention_strategy.md`, this page |
 | Final report (PDF) | **Open** | |

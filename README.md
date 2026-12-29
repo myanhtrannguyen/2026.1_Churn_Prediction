@@ -4,8 +4,10 @@ Which bank customers are likely to leave, and how should the bank contact them? 
 
 | Live service | Link |
 |---|---|
-| Staff lookup app | not deployed yet ([guide](docs/deployment.md)) |
-| Prediction API | not deployed yet ([guide](docs/deployment.md)) |
+| Staff lookup app | <https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/> |
+| Prediction API | [https://two026-1-churn-prediction.onrender.com](https://two026-1-churn-prediction.onrender.com/docs) |
+
+Both use free plans. After a quiet period the first request can take about a minute. How they were deployed: [deployment guide](docs/deployment.md).
 
 ![How data moves through the system](reports/summary_figures/01_architecture.png)
 
