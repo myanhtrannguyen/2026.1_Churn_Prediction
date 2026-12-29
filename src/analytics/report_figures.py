@@ -323,33 +323,122 @@ def pipeline() -> Figure:
     return fig
 
 
-def architecture() -> Figure:
-    """The deployed service and app, and the monitoring job that runs beside them."""
-    fig, ax = _canvas(6.3, 2.8)
-    _frame(ax, 3.3, 1.02, 2.95, 1.72, facecolor="white", edgecolor=INK, linewidth=1.1)
-    ax.text(3.42, 2.58, "Prediction API", va="center", fontsize=BODY, weight="bold")
-    ax.text(6.13, 2.58, "FastAPI on Render", va="center", ha="right", fontsize=SMALL)
-    _box(ax, 3.42, 1.82, 1.2, 0.6, "Churn model", "XGBoost")
-    _box(ax, 3.42, 1.12, 1.2, 0.6, "Segmentation", "K-means")
-    _box(ax, 5.02, 1.42, 1.11, 0.7, "Action policy", "persona and\nrisk band")
-    _box(ax, 0.05, 1.42, 0.78, 0.7, "Bank staff", "look up a\ncustomer")
-    _box(ax, 1.15, 1.42, 1.15, 0.7, "Staff app", "Streamlit\nCommunity Cloud")
-    _box(ax, 1.15, 0.08, 1.15, 0.6, "New batch", "1,000 customers")
-    _box(ax, 3.3, 0.08, 1.44, 0.6, "Monitoring job", "PSI, ROC-AUC, F1")
-    _box(ax, 5.02, 0.08, 1.23, 0.6, "Status", "OK, alert or retrain")
+def architecture(
+    columns: tuple[float, float, float, float] = (1.2, 0.075, 0.0, 0.09),
+    sizes: tuple[float, float, float] = (9.5, 8.8, 8.0),
+) -> Figure:
+    """Stages from the data to the staff app (blue) and the monitoring loop below them (red).
 
-    _connect(ax, (0.83, 1.77), (1.15, 1.77))
-    _connect(ax, (2.3, 1.93), (3.3, 1.93))
-    _connect(ax, (3.3, 1.61), (2.3, 1.61))
-    label = {"ha": "center", "fontsize": SMALL, "linespacing": 1.1}
-    ax.text(2.78, 1.99, "POST /predict\nGET /health", va="bottom", **label)
-    ax.text(2.78, 1.55, "risk, persona,\naction", va="top", **label)
-    for y in (2.12, 1.42):  # both model results go into the policy
-        _connect(ax, (4.62, y), (4.82, y), (4.82, 1.77), (5.02, 1.77))
-    _connect(ax, (2.3, 0.38), (3.3, 0.38))
-    _connect(ax, (4.74, 0.38), (5.02, 0.38))
-    ax.plot([4.02, 4.02], [1.02, 0.68], color=MUTED, lw=1.0, ls=(0, (3, 2)))
-    ax.text(4.1, 0.85, "same models", va="center", fontsize=SMALL, color=MUTED)
+    ``columns`` holds the stage width, the gap between stages, the outer margin and the space
+    around a box, in inches. ``sizes`` holds the font sizes of stages, box names and facts.
+    The README draws the same figure with wider columns.
+    """
+    width, gap, left, inner = columns
+    stage_size, name_size, fact_size = sizes
+    lefts = [left + i * (width + gap) for i in range(5)]
+    total = lefts[-1] + width + left
+    fig = plt.figure(figsize=(total, 4.55))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, total), ylim=(0, 4.55))
+    ax.axis("off")
+
+    font = {"family": ["Lato", "DejaVu Sans"]}
+
+    def frame(x, y, w, h, radius, **style):
+        shape = f"round,pad=0,rounding_size={radius}"
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=shape, **style))
+
+    def box(column, y, height, name, facts, color=BLUE, filled=False):
+        x, w = lefts[column] + inner, width - 2 * inner
+        face = color if filled else "white"
+        frame(x, y, w, height, 0.07, facecolor=face, edgecolor=color, linewidth=1.2, zorder=3)
+        lines = [(t, name_size, "bold", 0.165) for t in name.split("\n")]
+        lines += [(t, fact_size, "normal", 0.15) for t in facts.split("\n")]
+        baseline = y + (height + sum(step for *_, step in lines) + 0.05) / 2 - 0.125
+        for k, (text, size, weight, step) in enumerate(lines):
+            if weight == "normal" and lines[k - 1][2] == "bold":
+                baseline -= 0.05
+            ink = "white" if filled else INK if weight == "bold" else MUTED
+            ax.text(
+                x + w / 2,
+                baseline,
+                text,
+                ha="center",
+                size=size,
+                weight=weight,
+                color=ink,
+                zorder=4,
+                **font,
+            )
+            baseline -= step
+
+    def arrow(*points, color=MUTED, dashed=False):
+        style = {"linestyle": (0, (4, 2.5)) if dashed else "-", "color": color, "linewidth": 1.4}
+        head = "-|>,head_length=4.5,head_width=2.4"
+        path = _rounded_path(points, radius=0.08)
+        ax.add_patch(
+            FancyArrowPatch(path=path, arrowstyle=head, mutation_scale=1, zorder=5, **style)
+        )
+
+    top, middle = 1.72, 2.92
+    for x, stage in zip(lefts, ["Data", "Features", "Models", "Service", "Use"], strict=True):
+        frame(x, top, width, 2.73, 0.1, facecolor="#eef5fd", edgecolor="none")
+        ax.text(
+            x + width / 2,
+            4.2,
+            stage,
+            ha="center",
+            size=stage_size,
+            weight="bold",
+            color=BLUE,
+            **font,
+        )
+    box(0, 3.02, 0.98, "Customer\nprofiles", "10,000 customers\nfrom Kaggle")
+    box(0, 1.86, 0.98, "Simulated\nbehaviour", "transactions,\nlogins, complaints")
+    box(1, 2.4, 1.04, "Feature table", "23 inputs, one row\nper customer")
+    box(2, 3.02, 0.98, "Churn model", "XGBoost,\nrisk score")
+    box(2, 1.86, 0.98, "Segmentation", "K-means,\n3 personas")
+    box(3, 2.4, 1.04, "Prediction API", "FastAPI: risk,\npersona, action", filled=True)
+    box(4, 2.4, 1.04, "Staff app", "Streamlit: look up\none customer", filled=True)
+
+    def edges(column):
+        return lefts[column] + inner, lefts[column] + width - inner
+
+    for column in (0, 2):  # two boxes join into the single box of the next stage
+        start, end = edges(column)[1], edges(column + 1)[0]
+        for y in (3.51, 2.35):
+            arrow((start, y), ((start + end) / 2, y), ((start + end) / 2, middle), (end, middle))
+    start, end = edges(1)[1], edges(2)[0]
+    for y in (3.51, 2.35):
+        arrow((start, middle), ((start + end) / 2, middle), ((start + end) / 2, y), (end, y))
+    arrow((edges(3)[1], middle), (edges(4)[0], middle))
+
+    frame(left, 0.1, total - 2 * left, 1.27, 0.1, facecolor="#fdf0f4", edgecolor="none")
+    ax.text(
+        lefts[0] + inner,
+        1.12,
+        "Monthly monitoring",
+        size=stage_size,
+        weight="bold",
+        color=RED,
+        **font,
+    )
+    steps = [
+        ("New batch", "customers of\none month"),
+        ("Drift check", "PSI and\nstatistical test"),
+        ("Performance", "ROC-AUC and F1\non churn labels"),
+        ("Status", "OK, alert\nor retrain"),
+        ("Dashboard", "history of\nall batches"),
+    ]
+    for column, (name, facts) in enumerate(steps):
+        box(column, 0.22, 0.76, name, facts, color=RED)
+        if column:
+            arrow((edges(column - 1)[1], 0.6), (edges(column)[0], 0.6))
+    status, models = lefts[3] + width / 2, lefts[2] + width / 2
+    arrow((status, 0.98), (status, 1.5), (models, 1.5), (models, top), color=RED, dashed=True)
+    ax.text(
+        status + 0.08, 1.5, "retrain", va="center", size=fact_size, weight="bold", color=RED, **font
+    )
     return fig
 
 
