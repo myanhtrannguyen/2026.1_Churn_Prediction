@@ -49,7 +49,7 @@ The generator was run with five seeds on the same customers.
 | Customers with no transaction in 90 days | 0.74% | 0.65% | 0.88% |
 | July logins kept in the login-drift batch | 69.9% | 69.7% | 70.2% |
 
-The averages barely change. Clustering quality is also similar for every seed (silhouette 0.23 to 0.25).
+The averages barely change. Clustering quality is also similar for every seed (silhouette 0.23 to 0.25 in this experiment, which uses four groups; the delivered model uses three and reaches 0.363).
 
 The members of each cluster do change: the adjusted Rand index against the first seed is about 0. This is expected, because every seed draws new behaviour for every customer, so the same customer can be a heavy user in one run and a light user in the next. It means that the type of segments is repeatable, while a given customer's segment describes the simulated history and not the real person.
 
