@@ -32,7 +32,8 @@ churn-rate bars show group sizes and 95% Wilson intervals.
 | `eda_plots.py` | One function per figure |
 | `make_eda_report.py` | CLI that rebuilds all outputs and the findings document |
 | `strategy.py` | Persona by risk band tables and contact value on the test customers (`reports/strategy/`) |
-| `summary_figures.py` | Architecture, persona and risk figures for the report (`reports/summary_figures/`) |
+| `summary_figures.py` | Architecture, persona and risk figures for the README and slides (`reports/summary_figures/`) |
+| `report_figures.py` | All figures of the final report (`reports/final_report/figures/`) |
 
 Notebook: [`eda_member2.ipynb`](eda_member2.ipynb) walks through the outputs and has no logic of its own.
 Tests: `python -m pytest tests/analytics`.
