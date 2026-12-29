@@ -29,18 +29,24 @@ Model results are for the 2,000 test customers. Money values are estimates based
 
 ## Figures to use
 
+All figures of the [final report](../reports/final_report/report.pdf) are in `reports/final_report/figures/`, as PDF and as PNG for the slides.
+
 | Point | Figure |
 |---|---|
-| How the system works | `reports/summary_figures/01_architecture.png` |
-| Which customers leave | `reports/eda/figures/04_churn_core_segments.png` |
-| Risk factors combine | `reports/eda/figures/14_churn_interactions.png` |
-| Customer activity (RFM) | `reports/eda/figures/07_rfm_segments_churn.png` |
-| What drives the model | `reports/classification/figures/shap_summary.png` |
-| Choice of threshold | `reports/classification/figures/threshold_economics.png` |
-| The three personas | `reports/summary_figures/02_persona_profiles.png` |
-| Risk matters more than persona | `reports/summary_figures/03_persona_risk_matrix.png` |
-| The staff app | `reports/summary_figures/04_app_high_risk.png` to `07_app_offer_not_worth_cost.png` |
-| Monitoring | The three charts in `src/monitoring/monitoring_dashboard.ipynb` |
+| Steps of the project | `01_pipeline` |
+| KPIs and what the team can control | `22_kpi_tree` |
+| Which customers leave | `04_churn_by_age`, `05_churn_by_products`, `06_churn_by_country`, `07_churn_by_balance` |
+| Risk factors combine | `08_age_products_heatmap` |
+| Strength of each factor | `12_factor_effects` |
+| Customer activity (RFM) | `09_rfm_segments` |
+| Comparison of the models | `13_precision_recall` |
+| Choice of threshold | `14_net_value` |
+| What drives the model | `15_shap_importance` |
+| The three personas | `16_persona_profiles` |
+| Risk matters more than persona | `17_persona_risk` |
+| How the system works | `18_architecture` |
+| The staff app | `19_app_screenshot`, more screenshots in `reports/summary_figures/` |
+| Monitoring | `20_drift_psi`, `21_performance_by_batch` |
 
 ## What we must say openly
 
@@ -99,6 +105,6 @@ If the internet or the API fails, run both parts locally (see the [README](../RE
 | API and staff interface | Done | `src/api/`, `src/app/` |
 | Live links | Done | [app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/), [API](https://two026-1-churn-prediction.onrender.com/docs) |
 | Monitoring notebook with drift and performance triggers | Done | `src/monitoring/monitoring_dashboard.ipynb` |
-| Recommendations by segment, limits, next steps | Material ready | `docs/business/retention_strategy.md`, this page |
-| Final report (PDF) | **Open** | |
+| Recommendations by segment, limits, next steps | Done | `docs/business/retention_strategy.md`, sections 9 and 10 of the report |
+| Final report (PDF) | Done | `reports/final_report/report.pdf` |
 | Slides (PPTX) | **Open** | |

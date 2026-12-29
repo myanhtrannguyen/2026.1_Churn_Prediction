@@ -23,6 +23,7 @@ The profiles and churn labels are real data from [Kaggle](https://www.kaggle.com
 
 | You want to see | Open |
 |---|---|
+| The final report | [PDF](reports/final_report/report.pdf) |
 | All results, limits and the demo plan | [Project summary](docs/project_summary.md) |
 | What to do for each customer group | [Retention strategy](docs/business/retention_strategy.md) |
 | Every table and column | [Data dictionary](docs/data_dictionary.md) ([Excel](docs/data_dictionary.xlsx)) |
@@ -78,6 +79,7 @@ The results are already in the repository. Each command overwrites its own files
 | Strategy tables | `python src/analytics/strategy.py` | `reports/strategy/` |
 | Summary figures 01 to 03 | `python src/analytics/summary_figures.py` | `reports/summary_figures/` |
 | Monitoring | `python src/monitoring/run_monitoring.py` | `reports/monitoring/` |
+| Report figures (run last) | `python src/analytics/report_figures.py` | `reports/final_report/figures/` |
 
 New simulated data can be generated with the standard library only. It is written to a new folder `data/generate/run-*`, and the delivered data is not changed:
 

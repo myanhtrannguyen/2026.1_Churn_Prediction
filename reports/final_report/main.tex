@@ -1,0 +1,859 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xurl}
+\usepackage{xcolor}
+\definecolor{linkblue}{HTML}{1A5FB4}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=linkblue}
+
+\graphicspath{{figures/}}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.3em}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\repo}{https://github.com/myanhtrannguyen/2026.1_Churn_Prediction}
+
+\begin{document}
+
+% ---------------------------------------------------------------- cover
+\begin{titlepage}
+\centering
+{\large\bfseries Hanoi University of Science and Technology\par}
+\vspace{4pt}
+{School of Information and Communications Technology\par}
+\vspace{1.3cm}
+\includegraphics[height=3.6cm]{../hust_logo.png}\par
+\vspace{1.3cm}
+{\large INTRODUCTION TO BUSINESS ANALYTICS\par}
+\vspace{8pt}
+{PROJECT REPORT\par}
+\vspace{1.5cm}
+{\LARGE\bfseries Customer Churn Prediction and\\[6pt] Segmentation for a Digital Bank\par}
+\vspace{1.6cm}
+{\bfseries Group members\par}
+\vspace{8pt}
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\hspace{1.5cm}}l@{}}
+Full name & Student ID \\
+\midrule
+Tran Nguyen My Anh & 20235474 \\
+Nguyen Duc Manh & 20235525 \\
+Nguyen Vu Trung Kien & 202416713 \\
+Nguyen Cong Huy & 20235504 \\
+Luong Minh Hieu & 20230083 \\
+\end{tabular}\par}
+\vspace{0.9cm}
+{\bfseries Supervisor\par}
+\vspace{6pt}
+{Dr. Tran Viet Trung\par}
+\vfill
+{Hanoi, December 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------- abstract
+\pagenumbering{roman}
+\begin{abstract}
+\noindent
+This report describes a complete analytics system that helps a digital bank keep its customers. It predicts which customers are likely to leave, groups them by behaviour and recommends how to contact them. The data combines 10,000 real customer profiles with six months of simulated transactions, app logins and complaints. An XGBoost model estimates the churn risk and reaches a ROC-AUC of 0.870 on 2,000 customers that it has not seen before. At a threshold chosen by expected profit, it selects 30\% of the customers and finds 76\% of those who leave. A K-means model divides the customers into three personas, which determine the type of contact. Both models are available through a public API and a web tool for bank staff, and a monitoring job checks new data and model performance against fixed limits. The recommended campaign makes a personal offer only where it is expected to pay off. It contacts 25\% of the test customers and reaches 69\% of those who leave. Under our cost assumptions, it costs EUR 204,165 and brings an estimated net value of EUR 231,168.
+\end{abstract}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+% ---------------------------------------------------------------- 1
+\section{Introduction}
+
+Customers of a digital bank can move to another provider with little effort, so the bank has to act before they leave. It cannot make an offer to everyone, because offers cost money and about four in five customers would stay anyway. This leads to the business question of the project:
+
+\begin{quote}
+\itshape Which customers are likely to churn in the next quarter, and which segment do they belong to, so that retention efforts can be targeted effectively?
+\end{quote}
+
+We answer this question with two models. A classification model estimates how likely each customer is to leave, and the bank uses this score to decide whom to contact. A clustering model groups the customers by the way they use the bank, and the group determines how they are contacted. Both models are deployed in a web tool for bank staff and monitored on new data. Figure~\ref{fig:pipeline} shows the whole process, and the report follows the same order.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{01_pipeline.pdf}
+\caption{Steps of the project, from the business question to the retention strategy.}
+\label{fig:pipeline}
+\end{figure}
+
+The analysis shows that churn depends mainly on age and the number of products, followed by country and active membership. For example, 56\% of the customers aged 50 to 59 left, compared with 8\% of those under 30. Based on such patterns, the churn model finds 76\% of the customers who leave by selecting 30\% of all customers. The clustering gives three groups that differ clearly in activity and complaints but have similar churn rates.
+
+All deliverables are available online (Table~\ref{tab:links}). We wrote the code in Python with open-source libraries, mainly pandas, scikit-learn \cite{pedregosa2011scikit} and XGBoost, and used no AutoML or no-code platform.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Deliverable & Link \\
+\midrule
+Source code & \href{https://github.com/myanhtrannguyen/2026.1_Churn_Prediction}{GitHub repository} \\
+Staff tool (Streamlit) & \href{https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app}{Retention Desk web tool} \\
+Prediction API (FastAPI) & \href{https://two026-1-churn-prediction.onrender.com/docs}{API documentation and test page} \\
+Data dictionary & \href{\repo/blob/main/docs/data_dictionary.md}{Markdown file} and \href{\repo/blob/main/docs/data_dictionary.xlsx}{Excel file} \\
+Monitoring dashboard & \href{\repo/blob/main/src/monitoring/monitoring_dashboard.ipynb}{Monitoring notebook} \\
+\bottomrule
+\end{tabularx}
+\caption{Deliverables of the project.}
+\label{tab:links}
+\end{table}
+
+% ---------------------------------------------------------------- 2
+\section{Business Understanding and Data Generation}
+
+\subsection{Business Problem and KPIs}
+\label{sec:kpi}
+
+Each month, the retention team decides which customers receive a retention offer. Its goal is to spend the budget where it returns the most, which we measure as the net value of retention. As Figure~\ref{fig:kpitree} shows, this value depends on three KPIs: the churn rate, the customer lifetime value (CLV) and the retention cost.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{22_kpi_tree.pdf}
+\caption{KPI tree of the retention decision.}
+\label{fig:kpitree}
+\end{figure}
+
+The churn rate is the share of customers who left. In our data it is 20.37\%, or 2,037 of 10,000 customers. The CLV is the margin that a customer is expected to bring over the coming years, discounted to today. For customer $i$ with balance $B_i$ and $N_i$ products, the annual margin $m_i$ and the CLV are
+\begin{equation}
+m_i = r B_i + f N_i, \qquad
+\mathrm{CLV}_i = m_i \sum_{t=0}^{H-1} \left( \frac{1-c}{1+d} \right)^{t},
+\label{eq:clv}
+\end{equation}
+where $r$ is the net interest margin, $f$ the yearly fee per product, $c$ the churn rate, $d$ the discount rate and $H$ the horizon in years. The CLV needs a yearly churn rate, and we use the rate of the data for it. The retention cost $C_i = k + s\,m_i$ consists of a fixed contact cost $k$ and an offer worth a share $s$ of the annual margin.
+
+Together, the KPIs give a rule for each customer, in line with the cost-based decision theory of Elkan \cite{elkan2001foundations}. Let $p_i$ be the churn probability predicted by the model, and let $\rho$ be the offer success rate, which is the share of leaving customers who stay because of the offer. Contacting the customer pays off when the expected saving is larger than the cost:
+\begin{equation}
+p_i \, \rho \, \mathrm{CLV}_i > C_i
+\quad\Longleftrightarrow\quad
+p_i > p_i^{*} = \frac{C_i}{\rho \, \mathrm{CLV}_i}.
+\label{eq:breakeven}
+\end{equation}
+We call $p_i^{*}$ the break-even probability. The net value of a campaign is the CLV that it is expected to save minus the cost of all contacts.
+
+The Kaggle data contains no revenues or costs, so the inputs of these formulas have to be assumed. Table~\ref{tab:assumptions} lists the values. The net interest margin and the discount rate are based on figures of the European Central Bank, and the other inputs are team estimates.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lrrrL@{}}
+\toprule
+Input & Low & Base & High & Basis \\
+\midrule
+Net interest margin $r$ & 1\% & 2\% & 3\% & 0.90\% to 3.37\% across euro-area countries, 1.53\% on average \cite{ecb2025statistics} \\
+Fee per product $f$ (EUR per year) & 15 & 30 & 50 & Team estimate, the fee of a basic account or card \\
+Horizon $H$ (years) & 3 & 5 & 7 & Team estimate, long enough to pay back an offer \\
+Discount rate $d$ & 8\% & 10\% & 12\% & Around the 9.5\% return on equity of euro-area banks \cite{ecb2025srep} \\
+Contact cost $k$ (EUR) & 2 & 5 & 10 & Team estimate, a mix of messages and short calls \\
+Offer cost share $s$ & 10\% & 20\% & 30\% & Team estimate, a small part of one year's margin \\
+Offer success rate $\rho$ & 15\% & 30\% & 45\% & Team estimate, to be replaced by the result of a controlled test \\
+\bottomrule
+\end{tabularx}
+\caption{Business assumptions with the low, base and high value of each input.}
+\label{tab:assumptions}
+\end{table}
+
+With the base values, the median CLV is EUR 5,761. A customer with a balance of EUR 100,000 and two products is worth contacting when the churn probability exceeds 23.3\%. For a customer with one product and no balance, the CLV is only EUR 87 and the break-even probability rises to 42\%. The assumption with the largest effect is the offer success rate. When it rises from 15\% to 45\%, the median break-even probability falls from 46.5\% to 15.5\%, so the bank should measure this input first.
+
+\subsection{Customer Profiles}
+
+The customer profiles come from the public \emph{Bank Customer Churn Prediction} dataset on Kaggle \cite{topre2022bank}. It describes 10,000 customers in France, Germany and Spain by their credit score, country, gender, age, tenure, balance, number of products, credit card ownership, active membership and estimated salary. The label \texttt{churn} states whether the customer left. The file does not name a currency, and we treat the amounts as euros. It also does not say when or over which period the customers left. We therefore make two assumptions: the label stands in for churn in the next quarter, and the churn rate is used as a yearly rate in the CLV. If 20\% of the customers left every quarter, the CLV would be lower.
+
+\subsection{Synthetic Behavioural Data}
+
+The Kaggle file describes each customer at a single point in time and contains no transactions or logins. To add this information, we wrote a Python generator that simulates the activity of the same 10,000 customers from January to June 2025. It produces 506,854 transactions and 60,000 monthly records of app logins and complaints. The number of transactions follows the Gamma-Poisson part of the BG/NBD model of repeat purchases \cite{fader2005counting}, and the simulation by transaction type follows the approach of BankSim \cite{lopezrojas2014banksim}.
+
+The generator first sets how active each customer is. Customer $i$ receives a base rate $\lambda_i$ from a Gamma distribution with shape 2 and scale 4, which gives a mean of 8 transactions per 30 days. The rate is multiplied by $g_i = 1.15$ for active members and by $g_i = 0.85$ for the others. It then changes from month to month, with $t = 0$ for January:
+\begin{equation}
+a_{it} = \lambda_i \, g_i \, \exp(\beta_i t + \varepsilon_{it}), \qquad
+\varepsilon_{it} = 0.5\,\varepsilon_{i,t-1} + u_{it}.
+\label{eq:rate}
+\end{equation}
+The personal trend $\beta_i$ (standard deviation 0.08, limited to -0.20 to 0.20) lets some customers become slowly more or less active. The term $\varepsilon_{it}$ adds monthly variation, half of which carries over to the next month, with new noise $u_{it}$ (standard deviation 0.15).
+
+The generator then uses this rate to draw the number of transactions, logins and complaints in a month with $D_t$ days:
+\begin{equation}
+\begin{aligned}
+\text{transactions}_{it} &\sim \mathrm{Poisson}\!\left( a_{it} \, D_t / 30 \right), \\
+\text{logins}_{it} &\sim \mathrm{Poisson}\!\left( 12\, (a_{it}/8)^{0.65}\, (0.5 + q_i)\, D_t / 30 \right), \\
+\text{complaints}_{it} &\sim \mathrm{Poisson}\!\left( 0.025 + 0.40\, I_{it} \right).
+\end{aligned}
+\label{eq:events}
+\end{equation}
+Here $q_i$ is the customer's preference for the app, drawn from a Beta(2, 2) distribution, and $I_{it}$ marks a service incident, which occurs with a probability of 2\% per month. Because transactions and logins share the rate $a_{it}$, customers who pay more often also log in more often.
+
+Finally, each transaction receives a type, a channel and an amount according to Table~\ref{tab:types}. The amounts follow a log-normal distribution between EUR 1 and 5,000, so most payments are small and a few are large.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Type & Share & Median amount & Channel \\
+\midrule
+Bill payment & 45\% & EUR 45 & Mobile with probability $0.45 + 0.45\,q_i$, otherwise branch \\
+Transfer & 35\% & EUR 100 & Mobile with probability $0.45 + 0.45\,q_i$, otherwise branch \\
+Cash withdrawal & 20\% & EUR 60 & ATM with probability 0.85, otherwise branch \\
+\bottomrule
+\end{tabular}
+\caption{Rules for transaction types, amounts and channels.}
+\label{tab:types}
+\end{table}
+
+The generator does not use the churn label. If leaving customers were simulated as less active, the churn model would only learn a rule that we had written ourselves. As a result, the simulated behaviour carries no information about churn, and we use it for the segmentation, the staff tool and the monitoring. Appendix~\ref{app:dictionary} documents every simulated field.
+
+\subsection{Realism Checks}
+
+Before using the simulated data, we first checked that it matches its design. Table~\ref{tab:realism} compares eight measured values with the settings of the generator. All of them lie within the range that random sampling would give in 95\% of cases. Five runs with different random seeds also change the average number of transactions and logins by less than 2\%.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & Setting & Simulated & Expected range \\
+\midrule
+Bill payments, share of transactions & 45\% & 45.08\% & 44.86\% to 45.14\% \\
+Transfers, share of transactions & 35\% & 34.95\% & 34.87\% to 35.13\% \\
+Cash withdrawals, share of transactions & 20\% & 19.97\% & 19.89\% to 20.11\% \\
+Bill payment, median amount (EUR) & 45 & 44.84 & 44.84 to 45.16 \\
+Transfer, median amount (EUR) & 100 & 99.87 & 99.59 to 100.41 \\
+Cash withdrawal, median amount (EUR) & 60 & 60.01 & 59.68 to 60.33 \\
+Cash withdrawals made at an ATM & 85\% & 84.96\% & 84.78\% to 85.22\% \\
+July logins kept in the login-drift batch & 70\% & 69.99\% & 69.21\% to 70.79\% \\
+\bottomrule
+\end{tabular}
+\caption{Generated data compared with the settings of the generator.}
+\label{tab:realism}
+\end{table}
+
+We then compared the data with published statistics. According to the European Central Bank \cite{ecb2024space}, ATMs account for 89\% of the cash withdrawals at ATMs and bank counters in France, 92\% in Spain and 96\% in Germany. In our data the share is 85\%, so the simulated customers visit branches too often for cash. They also make 32\% of their payments and transfers in a branch, which is high for a digital bank. For logins, amounts and complaints we found no statistics with a matching definition. These settings remain assumptions, and a bank should replace them with its own data.
+
+% ---------------------------------------------------------------- 3
+\section{Exploratory Data Analysis}
+\label{sec:eda}
+
+The exploration covers the distribution of the variables, the churn rate of customer groups and the simulated behaviour. The error bars in the figures show 95\% Wilson intervals, which remain reliable for small groups \cite{brown2001interval}.
+
+\subsection{Distributions, Outliers and Correlations}
+
+The median customer is 37 years old and has been with the bank for five years. Figure~\ref{fig:dist} shows age and balance, the two numeric variables that differ most between customers who stayed and customers who left. Customers who left are older, with a median age of 45 compared with 36. The balance has two parts: 36\% of the customers have a balance of zero, and the others are spread around EUR 120,000. In the group comparison, customers with a zero balance form a separate group.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{02_age_balance_distribution.pdf}
+\caption{Age (left) and balance (right) of customers who stayed and customers who left.}
+\label{fig:dist}
+\end{figure}
+
+Only a few values are unusual. Under the common rule of 1.5 interquartile ranges, 359 ages above 62 and 15 credit scores below 383 count as outliers. Section~\ref{sec:cleaning} explains how we treat them.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics{03_correlation.pdf}
+\caption{Pearson correlation between the variables of the Kaggle data.}
+\label{fig:corr}
+\end{figure}
+
+The variables are only weakly correlated, as Figure~\ref{fig:corr} shows, so none of them can replace another. Age has the strongest correlation with churn (0.29), followed by active membership (-0.16) and balance (0.12). The number of products appears unimportant (-0.05), but only because its effect does not follow a straight line. The comparison of customer groups makes this effect visible.
+
+\subsection{Churn Rate by Customer Group}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{04_churn_by_age.pdf}
+\caption{Churn rate by age.}
+\label{fig:age}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{05_churn_by_products.pdf}
+\caption{Churn rate by number of products.}
+\label{fig:products}
+\end{minipage}
+\end{figure}
+
+Churn first rises and then falls with age (Figure~\ref{fig:age}). It increases from 8\% below 30 years to 56\% between 50 and 59, and drops to 28\% from the age of 60. Customers in their forties and fifties are the main risk group.
+
+The number of products has an equally strong effect (Figure~\ref{fig:products}). Churn is lowest for customers with two products, at 8\%, and reaches 28\% for customers with one. It is far higher for three products (83\%) and four products (100\%), but these groups contain only 266 and 60 customers.
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{06_churn_by_country.pdf}
+\caption{Churn rate by country.}
+\label{fig:country}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{07_churn_by_balance.pdf}
+\caption{Churn rate by balance. Q1 to Q4 are the quarters of the customers with a balance above zero, from lowest to highest.}
+\label{fig:balance}
+\end{minipage}
+\end{figure}
+
+Country is the next most important factor. In Germany 32\% of the customers left, about twice as many as in France and Spain (Figure~\ref{fig:country}). Balance does not explain this gap. All German customers have a positive balance, but among customers with a positive balance, churn is still 32\% in Germany and 19\% elsewhere.
+
+Balance itself has a weaker effect. Customers with a zero balance leave least, at 14\%, and churn does not rise steadily with the amount (Figure~\ref{fig:balance}). Two further factors are active membership and gender: 27\% of the inactive members left compared with 14\% of the active ones, and 25\% of the women compared with 16\% of the men.
+
+The effect of one factor also depends on the others, as Figure~\ref{fig:heatmap} shows for age and number of products. Having one product instead of two goes with 8 percentage points more churn below 30 years, but with 35 points more in the fifties. A good churn model must be able to learn such combinations.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics{08_age_products_heatmap.pdf}
+\caption{Churn rate by age and number of products, with the number of customers in each cell.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Behavioural Patterns}
+
+The simulated data adds a view of how customers use the bank. Payments and transfers are made mostly in the mobile app, while cash is withdrawn mostly at ATMs (Figure~\ref{fig:channel}). Active members log in about 13 times per month and inactive members about 11 times (Figure~\ref{fig:logins}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{10_channel_by_type.pdf}
+\caption{Channel by transaction type (simulated).}
+\label{fig:channel}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{11_monthly_logins.pdf}
+\caption{Mean app logins per customer and month (simulated).}
+\label{fig:logins}
+\end{minipage}
+\end{figure}
+
+To summarise this behaviour, we used RFM analysis, which describes a customer by recency (days since the last transaction), frequency (number of transactions) and monetary value (amount spent). We scored each customer from 1 to 5 over the last 90 days and formed six groups from the recency and frequency scores. The churn rates of these groups range only from 19\% to 21\%, and none of them differs clearly from the average (Figure~\ref{fig:rfm}).
+
+\begin{figure}[H]
+\centering
+\includegraphics{09_rfm_segments.pdf}
+\caption{Churn rate by RFM group (simulated behaviour).}
+\label{fig:rfm}
+\end{figure}
+
+Figure~\ref{fig:effects} compares all factors on one scale. Cramer's V measures the link with churn from 0 (none) to 1 (perfect), and we tested each link with a chi-square test corrected for multiple testing \cite{holm1979simple}. Six of the nine profile factors are significant, led by the number of products, age and country. None of the behavioural factors is significant, as expected from a simulation that ignores churn. We therefore base the churn model on the profiles and the segments on the behaviour.
+
+\begin{figure}[H]
+\centering
+\includegraphics{12_factor_effects.pdf}
+\caption{Strength of the link between each factor and churn (Cramer's V).}
+\label{fig:effects}
+\end{figure}
+
+% ---------------------------------------------------------------- 4
+\section{Data Cleaning}
+\label{sec:cleaning}
+
+We checked the data with six cleaning rules, implemented in a script that the bank can also run on new files. The Kaggle file passes all of them, so its 10,000 rows remain unchanged. Since a clean file cannot show that the rules work, we also ran the script on a test copy with 245 added errors. Table~\ref{tab:cleaning} shows that all of these errors were found and treated.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}LLrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Kaggle file} & \multicolumn{2}{c}{Test copy} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Problem & Treatment & Before & After & Before & After \\
+\midrule
+Missing customer ID or churn label & Remove the row & 0 & 0 & 25 & 0 \\
+Missing feature value & Keep blank, fill with the training median or most common value inside the model & 0 & 0 & 75 & 110 \\
+Exact duplicate row & Keep one copy & 0 & 0 & 30 & 0 \\
+Same ID with different values & Remove for review, since no date shows the newer row & 0 & 0 & 40 & 0 \\
+Inconsistent category, such as ``DE'' or ``FEMALE'' & Change to the standard name & 0 & 0 & 40 & 0 \\
+Invalid value, such as a negative age or balance & Replace with blank & 0 & 0 & 35 & 0 \\
+\midrule
+Rows in the table & & 10,000 & 10,000 & 10,050 & 9,955 \\
+\bottomrule
+\end{tabularx}
+\caption{Cleaning rules with the number of cases before and after. The 110 blanks left in the test copy are the 75 missing values plus the 35 invalid values that were blanked.}
+\label{tab:cleaning}
+\end{table}
+
+The 374 outliers found in Section~\ref{sec:eda} were kept (Table~\ref{tab:outliers}). They are valid ages and credit scores, and removing them would exclude older customers whom the bank also serves. Impossible values, such as a negative balance or an age outside 18 to 100, are treated as errors by the cleaning rules.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Column & Observed range & Normal range & Outliers & Decision \\
+\midrule
+Age & 18 to 92 & 14 to 62 & 359 (3.6\%) & Keep, plausible older customers \\
+Credit score & 350 to 850 & 383 to 919 & 15 (0.2\%) & Keep, low but valid scores \\
+Balance & 0 to 250,898 & up to 319,111 & 0 & Nothing to do \\
+Estimated salary & 12 to 199,992 & up to 296,967 & 0 & Nothing to do \\
+\bottomrule
+\end{tabular}
+\caption{Outliers by the rule of 1.5 interquartile ranges.}
+\label{tab:outliers}
+\end{table}
+
+The simulated tables contain no duplicate keys and no negative values. The only missing value is the recency of 14 customers who made no transaction in six months. We marked these customers with a flag, and the segmentation model fills the gap with the median of the training data.
+
+% ---------------------------------------------------------------- 5
+\section{Feature Engineering}
+
+After cleaning, we combined the tables into one row per customer with 23 inputs (Table~\ref{tab:features}). Ten of them describe the profile, and 13 summarise the behaviour, including the RFM values, the login frequency and the trend in activity. All inputs use only events before 1 July 2025.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lrL@{}}
+\toprule
+Group & Inputs & Definition \\
+\midrule
+Profile & 10 & The Kaggle columns without the identifier and the label \\
+RFM & 3 & Days since the last transaction, number and total amount of transactions in the last 90 days \\
+Trend & 2 & Transactions, and logins, in the last three months minus the three months before \\
+Engagement & 3 & Logins in the last month and in the last three months, complaints in the last three months \\
+Channel mix & 3 & Share of mobile, branch and ATM transactions in the last 90 days \\
+Activity flags & 2 & Any transaction in the last 90 days, and in the last six months \\
+\bottomrule
+\end{tabularx}
+\caption{Inputs per customer. A negative trend marks a customer whose activity declines.}
+\label{tab:features}
+\end{table}
+
+The models need numeric inputs on comparable scales. We therefore turned country, gender and number of products into indicator columns and standardised the other numeric inputs. Treating the number of products as a category matters, because churn first falls and then rises with it. For logistic regression, this step alone raises the ROC-AUC on the validation data from 0.773 to 0.825.
+
+The classes are also imbalanced, since only one customer in five left. We compared three options: no correction, class weights that give more importance to customers who left, and SMOTE \cite{chawla2002smote}, which creates artificial examples of the smaller class. SMOTE was applied only inside the training part of each cross-validation fold, because applying it earlier makes the results look better than they are \cite{blagus2015joint}.
+
+Finally, we selected the features by measuring how much the performance of XGBoost falls when the values of one input are shuffled. Age, number of products, active membership, country and balance matter most, and no behavioural input has a visible effect. A reduced set of the eleven most useful inputs did not improve the PR-AUC on the validation data (0.689 against 0.696 with the ten profile inputs), so the churn model uses the ten profile inputs. Two of them, estimated salary and credit card ownership, have no measurable effect in this test. We kept them so that the model uses the complete profile. All preparation steps were learned from the training customers only.
+
+% ---------------------------------------------------------------- 6
+\section{Model Development}
+
+\subsection{Data Split and Evaluation Metrics}
+
+We split the customers into training, validation and test sets with similar churn rates (Table~\ref{tab:split}). All choices were made on the first two sets, and the test set was used only for the final evaluation.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Set & Customers & Left & Churn rate & Used for \\
+\midrule
+Training & 6,400 & 1,323 & 20.67\% & Fitting and tuning by cross-validation \\
+Validation & 1,600 & 331 & 20.69\% & Choice of model and threshold \\
+Test & 2,000 & 383 & 19.15\% & Final evaluation and monitoring batches \\
+\bottomrule
+\end{tabular}
+\caption{Split of the 10,000 customers.}
+\label{tab:split}
+\end{table}
+
+Accuracy would be misleading for this problem, because a model that predicts no churn at all would be right for 80\% of the customers. Instead, we use precision, the share of contacted customers who really leave, and recall, the share of leaving customers who are contacted. F1 combines the two in one number.
+
+These metrics depend on a threshold, so we also evaluate the scores directly. ROC-AUC is the probability that a customer who left has a higher score than one who stayed. PR-AUC summarises precision over all levels of recall. It is better suited to imbalanced data \cite{saito2015precision} and is our main criterion, with 0.19 as the value of a random model. Finally, the net value of Section~\ref{sec:kpi} expresses the result in money.
+
+\subsection{Churn Classification}
+
+We compared logistic regression, random forest \cite{breiman2001random} and XGBoost \cite{chen2016xgboost}. Logistic regression is the simple baseline. The other two combine many decision trees and can learn the interactions found in Section~\ref{sec:eda}. Each model was trained with the three imbalance options and tuned with 5-fold cross-validation. Table~\ref{tab:models} gives the results on the test set.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Model & Imbalance treatment & ROC-AUC & PR-AUC & Precision & Recall & F1 \\
+\midrule
+Logistic regression & None & 0.842 & 0.617 & 0.485 & 0.689 & 0.570 \\
+ & Class weights & 0.844 & 0.612 & 0.476 & 0.700 & 0.567 \\
+ & SMOTE & 0.840 & 0.602 & 0.489 & 0.684 & 0.570 \\
+\midrule
+Random forest & None & \textbf{0.872} & 0.704 & 0.586 & 0.687 & 0.632 \\
+ & Class weights & 0.867 & 0.689 & 0.569 & 0.697 & 0.627 \\
+ & SMOTE & 0.860 & 0.649 & 0.523 & 0.700 & 0.599 \\
+\midrule
+XGBoost & None (selected) & 0.870 & \textbf{0.717} & \textbf{0.653} & 0.645 & \textbf{0.649} \\
+ & Class weights & 0.871 & 0.716 & 0.553 & \textbf{0.713} & 0.623 \\
+ & SMOTE & \textbf{0.872} & 0.715 & 0.556 & 0.700 & 0.620 \\
+\bottomrule
+\end{tabular}
+\caption{Test results of the models with the ten profile inputs. Precision, recall and F1 use the threshold with the highest F1 on the validation set. Best value per column in bold.}
+\label{tab:models}
+\end{table}
+
+Both tree models clearly outperform logistic regression, as Figure~\ref{fig:pr} also shows. We selected XGBoost because it has the highest PR-AUC on the validation set (0.696, against 0.677 for random forest and 0.598 for logistic regression). The test set gives the same order. There, the advantage of XGBoost over logistic regression is 0.100 (95\% interval 0.071 to 0.128), while the difference to random forest is small and not statistically significant.
+
+We kept XGBoost without class weights or SMOTE, because neither of them brought a clear improvement. Without correction, the scores also stay close to real probabilities: the model predicts an average churn of 20.2\% on the test set, and 19.2\% of the customers left. Class weights raise the average prediction on the validation set to 35\%, although only 21\% left. This property is important here, because the decision rule in Equation~\ref{eq:breakeven} needs a probability.
+
+Adding the 13 behavioural inputs does not change the PR-AUC on the validation set, so the simpler model with the profile inputs is sufficient.
+
+\subsection{Decision Threshold}
+
+The bank still needs a threshold above which a customer is contacted. The threshold with the highest F1 treats a missed customer and an unnecessary offer as equally costly, which does not hold for a bank. Verbeke et al.~\cite{verbeke2012profit} show that churn models should be judged by profit, and we apply this idea to the threshold. We computed the net value for every threshold and chose the best one on the validation set, which is 0.20 (Figure~\ref{fig:netvalue}).
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{13_precision_recall.pdf}
+\caption{Precision and recall on the test set.}
+\label{fig:pr}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\centering
+\includegraphics[width=\linewidth]{14_net_value.pdf}
+\caption{Net value by threshold, for 1,600 validation and 2,000 test customers.}
+\label{fig:netvalue}
+\end{minipage}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Lrrrrrr@{}}
+\toprule
+Policy & Contacted & Precision & Recall & Cost & Net value & Return \\
+\midrule
+Contact everyone & 2,000 & 0.192 & 1.000 & 637,182 & -32,069 & -0.05 \\
+Threshold 0.20 (selected) & 604 & 0.483 & 0.762 & 227,047 & 226,984 & 1.00 \\
+Threshold 0.20 and offer pays off & 497 & 0.535 & 0.695 & 204,165 & 231,168 & 1.13 \\
+Threshold 0.33 (20\% limit) & 415 & 0.614 & 0.666 & 155,308 & 243,062 & 1.57 \\
+Threshold 0.366 (highest F1) & 378 & 0.653 & 0.645 & 141,686 & 249,221 & 1.76 \\
+\bottomrule
+\end{tabularx}
+\caption{Contact policies on the 2,000 test customers, in EUR. Return is net value divided by cost. All thresholds were chosen on the validation set, where the 20\% limit is the largest share of customers contacted.}
+\label{tab:policies}
+\end{table}
+
+Table~\ref{tab:policies} shows the effect on the test customers. Contacting everyone loses money, while the threshold of 0.20 brings a net value of EUR 226,984 and finds 76\% of the customers who leave. Stricter thresholds earn up to 10\% more on the test set. We still kept 0.20, because choosing the threshold on the test data would make the result too optimistic. The threshold of 0.20 is only a first filter. With our base assumptions, the break-even probability of Equation~\ref{eq:breakeven} is at least 23\% for every customer, so an offer does not pay off for scores just above 0.20. The break-even rule makes the final decision. It reduces the number of contacts from 604 to 497 at about the same net value, and we recommend this policy in Section~\ref{sec:strategy}.
+
+For daily use, the scores are grouped into three risk bands: low (below 0.10), medium (0.10 to 0.20) and high (0.20 or more). In the test set, 4.4\%, 13.5\% and 48.3\% of the customers in these bands left.
+
+\subsection{Model Explanation}
+
+Bank staff need to know why a customer receives a high score. SHAP values \cite{lundberg2017shap,lundberg2020trees} provide this by splitting each prediction into the contributions of the inputs. Figure~\ref{fig:shap} shows that age and number of products contribute most, followed by active membership. The directions agree with the exploration: the risk peaks in the fifties, is lowest with two products, and is higher for inactive members and customers in Germany.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics{15_shap_importance.pdf}
+\caption{Mean contribution of each input to the churn score (mean absolute SHAP value, in log-odds).}
+\label{fig:shap}
+\end{figure}
+
+The same method explains a single customer. Customer 15744873 is 48 years old, lives in Germany, has one product and is not an active member. The model predicts a churn probability of 79\%, mainly because of the age, the country and the inactive membership.
+
+\subsection{Customer Segmentation}
+
+The second model groups customers by how they use the bank. Its inputs are recency, frequency, monetary value, share of mobile transactions, logins, complaints and the trends in transactions and logins. RFM values have been used before to segment the customers of a retail bank \cite{khajvand2011future}, and the other inputs add the use of the app and the service experience.
+
+We compared K-means \cite{arthur2007kmeans} with hierarchical clustering for three to six groups (Table~\ref{tab:clusters}). The silhouette \cite{rousseeuw1987silhouettes} measures how well the groups are separated, with 1 as the best value. Stability measures how similar the groups remain when the model is fitted on random samples of 80\% of the customers, using the adjusted Rand index \cite{hubert1985comparing}. K-means with three groups has the best separation, is almost perfectly stable and avoids very small groups.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{K-means} & \multicolumn{2}{c}{Hierarchical (Ward)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Groups & Silhouette & Stability & Smallest group & Silhouette & Smallest group \\
+\midrule
+3 (selected) & \textbf{0.363} & \textbf{0.985} & 8.4\% & 0.349 & 8.7\% \\
+4 & 0.217 & 0.838 & 6.9\% & 0.347 & 3.8\% \\
+5 & 0.241 & 0.961 & 2.4\% & 0.266 & 3.8\% \\
+6 & 0.201 & 0.954 & 2.1\% & 0.125 & 3.8\% \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of clustering solutions on the training customers.}
+\label{tab:clusters}
+\end{table}
+
+Figure~\ref{fig:personas} shows how the three groups differ, and we named them accordingly. The \textbf{Core Steady Banking Users} (75\% of the customers) use the bank less often than the other groups and have no recent complaints. The \textbf{High-Activity Digital Loyalists} (16\%) make 64 transactions in 90 days and log in 70 times in three months, more than twice as often as the others. The \textbf{High-Friction Service Risk} group (9\%) complains about once in three months. Its name refers to service problems and does not imply a higher churn rate.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{16_persona_profiles.pdf}
+\caption{Average behaviour of the three personas, measured on the training customers. The number n counts all customers.}
+\label{fig:personas}
+\end{figure}
+
+\subsection{Churn by Segment}
+
+To combine the two models, we compared the churn rates of the three personas. They are similar: 20.7\% for Core Steady, 20.4\% for High-Activity and 17.8\% for High-Friction customers. The persona alone does not show who will leave, but the churn score does. Figure~\ref{fig:matrix} shows that churn rises from about 5\% in the low band to about 50\% in the high band in every persona. For this reason, the score selects the customers and the persona determines the approach.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics{17_persona_risk.pdf}
+\caption{Observed churn rate of the test customers by persona and risk band, with the number of customers and the 95\% interval in each cell.}
+\label{fig:matrix}
+\end{figure}
+
+% ---------------------------------------------------------------- 7
+\section{Model Deployment}
+
+The two models are deployed as an online system with two parts, a prediction API and a web tool for bank staff (Figure~\ref{fig:architecture}). Both run on free cloud plans and are open to the public through the links in Table~\ref{tab:links}.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{18_architecture.pdf}
+\caption{Architecture of the deployed system.}
+\label{fig:architecture}
+\end{figure}
+
+The API is built with FastAPI and hosted on Render. It receives the data of one or more customers and returns the churn probability, risk band, persona and recommended action for each. Records with missing or invalid profile data are rejected with an explanation. A second endpoint reports which model versions are running.
+
+The web tool is built with Streamlit and simulates the lookup screen of a bank employee. The employee enters a customer ID and sees the churn risk, the persona, the recommended action and the main facts about the customer (Figure~\ref{fig:app}). The predictions come from the API. The tool also applies the break-even rule of Equation~\ref{eq:breakeven}. If an offer would cost more than it is expected to save, the tool recommends an automated message and gives the reason.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{19_app_screenshot.png}
+\caption{Staff tool for a high-risk customer.}
+\label{fig:app}
+\end{figure}
+
+After the deployment, we sent all 2,000 test customers to the public API. The returned scores match those of the offline model. The free plan stops the API after 15 minutes without use, so the first request can take about a minute.
+
+% ---------------------------------------------------------------- 8
+\section{Model Monitoring}
+
+A deployed model becomes less reliable when the customers change or when they leave for new reasons, a problem known as concept drift \cite{gama2014survey}. To detect this, we built a monitoring job that checks each monthly batch in two ways. It compares the new data with the training data, and it measures the performance of the model once the outcomes are known.
+
+The first check uses the population stability index (PSI). It compares the share of training customers $r_b$ and new customers $n_b$ in each bin $b$ of a column:
+\begin{equation}
+\mathrm{PSI} = \sum_{b} (n_b - r_b) \ln \frac{n_b}{r_b}.
+\label{eq:psi}
+\end{equation}
+The PSI is 0 when the two distributions are equal and grows with the difference. Its value also depends on the sample size \cite{yurdakul2020psi}, so we combine it with a statistical test (Kolmogorov-Smirnov for numbers, chi-square for categories). The job checks 20 columns, including the churn score and the persona.
+
+The second check computes ROC-AUC and F1. To set their limits, we drew 2,000 random batches from the validation customers and measured how much the metrics vary by chance. A batch below the lowest 5\% of these results raises an alert, and a batch below the lowest 1\% calls for retraining. Table~\ref{tab:triggers} summarises all triggers.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Signal & Alert, investigate the cause & Retrain \\
+\midrule
+Drift of an input or of the score & PSI of at least 0.10 and p-value below 0.01 & PSI of at least 0.25 and p-value below 0.01 \\
+ROC-AUC & Below 0.835 & Below 0.825 \\
+F1 at the threshold 0.20 & Below 0.555 & Below 0.538 \\
+\bottomrule
+\end{tabularx}
+\caption{Alert and retraining triggers.}
+\label{tab:triggers}
+\end{table}
+
+We tested the triggers on four batches of 1,000 test customers. The July baseline and the stable August batch represent normal months. They contain different test customers, because the Kaggle file has no dates and cannot follow the same customers over time. In the login-drift batch, the August customers have 30\% fewer logins in the last month. In the stress test, they are 8 to 14 years older and have 60\% to 65\% fewer logins. Their churn labels stay unchanged, so this batch only tests the triggers.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics{20_drift_psi.pdf}
+\caption{Drift (PSI) by batch, compared with the training customers. The eight columns not shown stay below 0.10. All coloured cells also have a p-value below 0.01.}
+\label{fig:drift}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{21_performance_by_batch.pdf}
+\caption{ROC-AUC and F1 by batch with the alert and retraining limits.}
+\label{fig:performance}
+\end{figure}
+
+The job reacts correctly in all four cases (Table~\ref{tab:monitoring}). The two normal batches raise no alert. The drop in logins is detected with a PSI of 0.15 (Figure~\ref{fig:drift}) and leads to an investigation. Retraining is not needed, because the churn model does not use logins and its performance stays the same. In the stress test, the PSI of age reaches 1.47 and F1 falls to 0.444 (Figure~\ref{fig:performance}), so the job calls for retraining.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+Batch & Precision & Recall & F1 & ROC-AUC & Drift & Decision \\
+\midrule
+July baseline & 0.498 & 0.792 & 0.612 & 0.872 & None & None \\
+August stable & 0.466 & 0.729 & 0.569 & 0.867 & None & None \\
+August login drift & 0.466 & 0.729 & 0.569 & 0.867 & Alert & Investigate \\
+August stress test & 0.302 & 0.840 & 0.444 & 0.830 & Retrain & Retrain \\
+\bottomrule
+\end{tabular}
+\caption{Monitoring results and the resulting decisions.}
+\label{tab:monitoring}
+\end{table}
+
+Both checks are needed because they work at different times. Drift is visible as soon as the data arrives, while performance can be measured only about three months later, when it is known who left. The dashboard notebook shows the results of both checks and keeps the history of all batches.
+
+% ---------------------------------------------------------------- 9
+\section{Retention Strategy}
+\label{sec:strategy}
+
+The results lead to a strategy with three steps. The risk band decides whether the bank acts, the persona decides how, and the break-even rule decides whether a personal offer is worth its cost. Table~\ref{tab:strategy} gives the resulting action for each persona and risk band, and the staff tool shows the same actions.
+
+\begin{table}[!htb]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}LLL@{}}
+\toprule
+Persona & High risk (0.20 or more) & Medium risk (0.10 to 0.20) & Low risk (below 0.10) \\
+\midrule
+Core Steady Banking Users & Call within 48 hours with a personal offer, such as a fee waiver or a better savings rate & App or e-mail message about a product that fits, no offer yet & No retention action \\
+High-Activity Digital Loyalists & Personal offer in the app, then a phone call within 48 hours & In-app message about useful features and loyalty benefits, no offer yet & No retention action, usual product suggestions \\
+High-Friction Service Risk & Call within 48 hours, solve the complaint first, then make an offer & Service follow-up with a direct contact, no offer yet & No offer, make sure complaints are closed \\
+\bottomrule
+\end{tabularx}
+\caption{Recommended action by persona and risk band.}
+\label{tab:strategy}
+\end{table}
+
+Most of the budget goes to the Core Steady Banking Users, who make up 460 of the 604 high-risk customers in the test set. They have no complaint to solve, so the call should focus on price and on products that fit. For the medium band, a second product is a natural topic, because customers with two products leave least. The data does not prove that the second product causes them to stay, so the bank should test this first.
+
+The High-Activity Digital Loyalists already use the app often, and the offer should reach them there before a phone call. Table~\ref{tab:personavalue} shows the highest return for this group, at EUR 1.38 for each euro spent. However, the figure is based on only 80 contacted customers, so the difference to the other groups may be due to chance.
+
+For the High-Friction Service Risk group, the bank should solve the complaint before it makes an offer. Since this group has the lowest churn rate, a complaint alone is not a reason to spend retention money.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Persona & High risk & Contacted & Cost & Net value & Return \\
+\midrule
+Core Steady Banking Users & 460 & 378 & 157,601 & 168,435 & 1.07 \\
+High-Activity Digital Loyalists & 98 & 80 & 30,823 & 42,529 & 1.38 \\
+High-Friction Service Risk & 46 & 39 & 15,742 & 20,204 & 1.28 \\
+\midrule
+All & 604 & 497 & 204,165 & 231,168 & 1.13 \\
+\bottomrule
+\end{tabular}
+\caption{Expected result for the 2,000 test customers when only high-risk customers for whom the offer pays off receive a personal offer, in EUR with the base assumptions.}
+\label{tab:personavalue}
+\end{table}
+
+The break-even rule removes 107 of the 604 high-risk customers from the call list. Of these, 62 have a zero balance and the others have a score only slightly above 0.20. They receive an automated message instead. This saves EUR 22,882 in cost, while the net value stays about the same. If staff time is limited, the highest scores should come first. Contacting only the 415 customers with a score of at least 0.33 still reaches 67\% of those who leave.
+
+Before a full launch, the bank should run a controlled test in which some high-risk customers, chosen at random, receive no offer. Ascarza \cite{ascarza2018retention} shows that the customers with the highest risk are not always those who respond to an offer. The success rate is then the reduction in churn relative to the group without an offer, and it replaces the most important assumption in our calculation.
+
+% ---------------------------------------------------------------- 10
+\section{Conclusion}
+
+This project set out to find which customers are likely to leave and how the bank should approach them. Churn is highest among customers in their forties and fifties, customers with one product or more than two, customers in Germany and inactive members. The recommended campaign contacts 25\% of the test customers and reaches 69\% of those who left, and the three personas show how to approach them. Staff can use both results in a public web tool, and the monitoring job shows when the models need attention.
+
+\subsection{Limitations}
+
+The main limitation is the data. The Kaggle file does not say when the customers left, so we cannot confirm that the model predicts churn in the next quarter. The behaviour is simulated, so the personas show that the method works and do not describe real customers.
+
+The financial results depend on our assumptions, above all on the success rate and the cost of an offer. If the threshold is chosen again for each case, the net value on the test set ranges from EUR 40,834 with all inputs at their low values to EUR 568,794 with all at their high values. The results are suitable for comparing policies and should not be read as a forecast. The monitoring covers only two normal months, which is enough to test the triggers but too short to show how the model ages. Finally, the model uses gender and country, and a bank would have to check whether this is allowed and fair.
+
+\subsection{Future Improvements}
+
+The first step is to replace the simulated tables with the bank's own records and to define churn with a clear date. Both models can then be trained again, and the behavioural inputs may start to improve the churn prediction. The second step is the controlled test described in Section~\ref{sec:strategy}. Its result allows the bank to set the threshold with a measured success rate and later to predict which customers respond to an offer. In addition, the bank should compare the current model with a version without gender and country, and run the monitoring automatically each month.
+
+%BIB
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+\bibitem{pedregosa2011scikit} F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion, O. Grisel, M. Blondel, P. Prettenhofer, R. Weiss, V. Dubourg, J. Vanderplas, A. Passos, D. Cournapeau, M. Brucher, M. Perrot, \'E. Duchesnay. Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12(85):2825--2830, 2011.
+\bibitem{elkan2001foundations} C. Elkan. The Foundations of Cost-Sensitive Learning. Proceedings of the 17th International Joint Conference on Artificial Intelligence, pages 973--978, 2001.
+\bibitem{ecb2025statistics} European Central Bank. ECB publishes supervisory banking statistics on significant institutions for the first quarter of 2025. Press release, ECB Banking Supervision, 6 August 2025. \href{https://www.bankingsupervision.europa.eu/press/pr/date/2025/html/ssm.pr250806~67678707e2.en.html}{Press release}. Accessed 30 December 2026.
+\bibitem{ecb2025srep} European Central Bank. Aggregated results of the 2025 SREP. ECB Banking Supervision, 18 November 2025. \href{https://www.bankingsupervision.europa.eu/activities/srep/2025/html/ssm.srep202511_aggregatedresults2025.en.html}{Report page}. Accessed 30 December 2026.
+\bibitem{topre2022bank} G. Topre. Bank Customer Churn Dataset. Kaggle, version 1, 30 August 2022. \href{https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset}{Dataset page}. Accessed 30 December 2026.
+\bibitem{fader2005counting} P. S. Fader, B. G. S. Hardie, K. L. Lee. ``Counting Your Customers'' the Easy Way: An Alternative to the Pareto/NBD Model. Marketing Science, 24(2):275--284, 2005.
+\bibitem{lopezrojas2014banksim} E. A. Lopez-Rojas, S. Axelsson. BankSim: A Bank Payments Simulator for Fraud Detection Research. Proceedings of the European Modeling and Simulation Symposium, pages 144--152, 2014.
+\bibitem{ecb2024space} European Central Bank. Study on the payment attitudes of consumers in the euro area 2024. European Central Bank, 19 December 2024. \href{https://www.ecb.europa.eu/stats/ecb_surveys/space/html/ecb.space2024~19d46f0f17.en.html}{Study page}. Accessed 30 December 2026.
+\bibitem{brown2001interval} L. D. Brown, T. T. Cai, A. DasGupta. Interval Estimation for a Binomial Proportion. Statistical Science, 16(2):101--133, 2001.
+\bibitem{holm1979simple} S. Holm. A Simple Sequentially Rejective Multiple Test Procedure. Scandinavian Journal of Statistics, 6:65--70, 1979.
+\bibitem{chawla2002smote} N. V. Chawla, K. W. Bowyer, L. O. Hall, W. P. Kegelmeyer. SMOTE: Synthetic Minority Over-sampling Technique. Journal of Artificial Intelligence Research, 16:321--357, 2002.
+\bibitem{blagus2015joint} R. Blagus, L. Lusa. Joint use of over- and under-sampling techniques and cross-validation for the development and assessment of prediction models. BMC Bioinformatics, 16(1):363, 2015.
+\bibitem{saito2015precision} T. Saito, M. Rehmsmeier. The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets. PLOS ONE, 10(3):e0118432, 2015.
+\bibitem{breiman2001random} L. Breiman. Random Forests. Machine Learning, 45(1):5--32, 2001.
+\bibitem{chen2016xgboost} T. Chen, C. Guestrin. XGBoost: A Scalable Tree Boosting System. Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pages 785--794, 2016.
+\bibitem{verbeke2012profit} W. Verbeke, K. Dejaeger, D. Martens, J. Hur, B. Baesens. New insights into churn prediction in the telecommunication sector: A profit driven data mining approach. European Journal of Operational Research, 218(1):211--229, 2012.
+\bibitem{lundberg2017shap} S. M. Lundberg, S.-I. Lee. A Unified Approach to Interpreting Model Predictions. Advances in Neural Information Processing Systems, 30, 2017.
+\bibitem{lundberg2020trees} S. M. Lundberg, G. Erion, H. Chen, A. DeGrave, J. M. Prutkin, B. Nair, R. Katz, J. Himmelfarb, N. Bansal, S.-I. Lee. From local explanations to global understanding with explainable AI for trees. Nature Machine Intelligence, 2(1):56--67, 2020.
+\bibitem{khajvand2011future} M. Khajvand, M. J. Tarokh. Estimating customer future value of different customer segments based on adapted RFM model in retail banking context. Procedia Computer Science, 3:1327--1332, 2011.
+\bibitem{arthur2007kmeans} D. Arthur, S. Vassilvitskii. k-means++: The Advantages of Careful Seeding. Proceedings of the ACM-SIAM Symposium on Discrete Algorithms, pages 1027--1035, 2007.
+\bibitem{rousseeuw1987silhouettes} P. J. Rousseeuw. Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, 20:53--65, 1987.
+\bibitem{hubert1985comparing} L. Hubert, P. Arabie. Comparing partitions. Journal of Classification, 2(1):193--218, 1985.
+\bibitem{gama2014survey} J. Gama, I. \v{Z}liobait\.{e}, A. Bifet, M. Pechenizkiy, A. Bouchachia. A survey on concept drift adaptation. ACM Computing Surveys, 46(4):1--37, 2014.
+\bibitem{yurdakul2020psi} B. Yurdakul, J. Naranjo. Statistical properties of the population stability index. Journal of Risk Model Validation, 14(4):89--100, 2020.
+\bibitem{ascarza2018retention} E. Ascarza. Retention Futility: Targeting High-Risk Customers Might be Ineffective. Journal of Marketing Research, 55(1):80--98, 2018.
+\end{thebibliography}
+
+% ---------------------------------------------------------------- appendix
+\clearpage
+\appendix
+\section{Data Dictionary of the Synthetic Fields}
+\label{app:dictionary}
+
+Table~\ref{tab:dict1} documents the fields created by the generator and Table~\ref{tab:dict2} the fields computed from them. Generated customers use the identifiers of the Kaggle file. The full dictionary with all five tables, including the Kaggle columns and all generator settings, is in the repository in Markdown and Excel format.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{3.1cm}L@{}}
+\toprule
+Field & Type & Unit & Valid range & Generation logic \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Transactions, one row per transaction (506,854 rows)}} \\
+\texttt{transaction\_id} & integer & ID & unique, positive & Running number \\
+\texttt{transaction\_date} & date & day & 2025-01-01 to 2025-06-30 & Uniform day within the month, the number of transactions follows Equation~\ref{eq:events} \\
+\texttt{transaction\_type} & text & category & bill\_payment, transfer\_out, cash\_withdrawal & Random draw with shares 45\%, 35\%, 20\% \\
+\texttt{channel} & text & category & mobile, branch, ATM & Rules of Table~\ref{tab:types}, no mobile use in a month without logins \\
+\texttt{amount\_eur\_cents} & integer & EUR cents & 100 to 500,000 & Log-normal with the medians of Table~\ref{tab:types} and log standard deviation 0.7, drawn again when out of range \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Monthly activity, one row per customer and month (60,000 rows)}} \\
+\texttt{month\_start} & date & month & January to June 2025 & First day of the month, every customer has all six months \\
+\texttt{app\_login\_count} & integer & logins & 0 or more & Poisson count of Equation~\ref{eq:events} \\
+\texttt{complaint\_count} & integer & complaints & 0 or more & Poisson count of Equation~\ref{eq:events}, higher during a service incident \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Monitoring batches, one row per customer and batch (2,000 rows)}} \\
+\texttt{batch\_id} & text & category & stable, login\_drift & Two versions of the same 1,000 customers \\
+\texttt{as\_of\_date} & date & day & 2025-08-01 & Features are computed from the six months before this date. In the login-drift batch each July login is kept with probability 0.70 \\
+\bottomrule
+\end{tabularx}
+\caption{Generated fields.}
+\label{tab:dict1}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.0cm}L@{}}
+\toprule
+Field & Type & Unit & Valid range & Definition \\
+\midrule
+\texttt{recency\_days} & integer & days & 1 to 181, or blank & Days since the last transaction, blank without a transaction in six months \\
+\texttt{has\_txn\_6m} & integer & flag & 0, 1 & 1 if the customer made a transaction in six months \\
+\texttt{has\_txn\_90d} & integer & flag & 0, 1 & 1 if the customer made a transaction in 90 days \\
+\texttt{frequency\_90d} & integer & transactions & 0 or more & Number of transactions in the last 90 days \\
+\texttt{monetary\_90d\_cents} & integer & EUR cents & 0 or more & Total amount in the last 90 days \\
+\texttt{mobile\_share\_90d} & decimal & share & 0 to 1 & Mobile transactions divided by all, 0 without transactions \\
+\texttt{branch\_share\_90d} & decimal & share & 0 to 1 & The same for branch transactions \\
+\texttt{atm\_share\_90d} & decimal & share & 0 to 1 & The same for ATM transactions \\
+\texttt{txn\_delta\_3m} & integer & transactions & any integer & Transactions in the last three months minus the three months before \\
+\texttt{login\_delta\_3m} & integer & logins & any integer & Logins in the last three months minus the three months before \\
+\texttt{logins\_last\_month} & integer & logins & 0 or more & Logins in the last month \\
+\texttt{logins\_3m} & integer & logins & 0 or more & Logins in the last three months \\
+\texttt{complaints\_3m} & integer & complaints & 0 or more & Complaints in the last three months \\
+\bottomrule
+\end{tabularx}
+\caption{Fields computed from the generated tables, one row per customer.}
+\label{tab:dict2}
+\end{table}
+
+\end{document}
