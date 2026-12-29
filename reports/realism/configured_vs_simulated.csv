@@ -1,0 +1,9 @@
+measure,configured,simulated,expected_low,expected_high,within_expected,n
+bill_payment: share of transactions,0.45,0.4508,0.4486,0.4514,True,506854
+transfer_out: share of transactions,0.35,0.3495,0.3487,0.3513,True,506854
+cash_withdrawal: share of transactions,0.2,0.1997,0.1989,0.2011,True,506854
+bill_payment: median amount (EUR),45.0,44.84,44.8384,45.1622,True,228491
+transfer_out: median amount (EUR),100.0,99.87,99.5923,100.4094,True,177132
+cash_withdrawal: median amount (EUR),60.0,60.01,59.6766,60.3251,True,101231
+cash_withdrawal: ATM share,0.85,0.8496,0.8478,0.8522,True,101231
+login drift batch: July logins kept,0.7,0.6999,0.6921,0.7079,True,12823
