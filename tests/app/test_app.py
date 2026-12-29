@@ -136,7 +136,7 @@ def test_mock_score_follows_eda_direction():
     base = {"age": 35, "products_number": 2, "active_member": 1, "country": "France"}
     risky = {"age": 55, "products_number": 1, "active_member": 0, "country": "Germany"}
     assert mock_api.mock_score(risky) > mock_api.mock_score(base)
-    assert mock_api.risk_band(0.1) == "low" and mock_api.risk_band(0.3) == "medium"
+    assert mock_api.risk_band(0.05) == "low" and mock_api.risk_band(0.15) == "medium"
     assert mock_api.risk_band(0.5) == "high"
 
 

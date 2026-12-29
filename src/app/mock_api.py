@@ -14,7 +14,7 @@ import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MODEL_VERSION = "mock-heuristic-v0"
-BAND_CUTS = (0.2067, 0.3662)  # same band edges as models/classification metadata
+BAND_CUTS = (0.10, 0.20)  # same band edges as models/classification metadata
 THRESHOLD = BAND_CUTS[1]
 PROFILE_FIELDS = ("age", "products_number", "active_member", "country", "balance")
 

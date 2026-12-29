@@ -17,15 +17,15 @@
 | synthetic_severe_drift_test | age | 38.8989 | 49.438 | 1.4731 | 0.4633 | 0.0 | RETRAIN_TRIGGER |
 | synthetic_severe_drift_test | logins_last_month | 11.8492 | 4.501 | 2.1647 | 0.5116 | 0.0 | RETRAIN_TRIGGER |
 | synthetic_severe_drift_test | logins_3m | 35.3847 | 14.776 | 2.1489 | 0.5237 | 0.0 | RETRAIN_TRIGGER |
-| synthetic_severe_drift_test | churn_probability | 0.2066 | 0.3261 | 0.2392 | 0.2064 | 0.0 | ALERT |
+| synthetic_severe_drift_test | churn_probability | 0.2066 | 0.3255 | 0.2553 | 0.2065 | 0.0 | RETRAIN_TRIGGER |
 
 ## 3. Batch Performance Tracking (When Matching Outcomes Arrive)
 
 | batch_id | n_labeled | churn_rate | flagged_rate | roc_auc | precision | recall | f1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| stable | 1000 | 0.181 | 0.181 | 0.8652 | 0.6354 | 0.6354 | 0.6354 |
-| login_drift | 1000 | 0.181 | 0.181 | 0.8652 | 0.6354 | 0.6354 | 0.6354 |
-| synthetic_severe_drift_test | 1000 | 0.181 | 0.355 | 0.8296 | 0.3887 | 0.7624 | 0.5149 |
+| stable | 1000 | 0.181 | 0.283 | 0.8672 | 0.4664 | 0.7293 | 0.569 |
+| login_drift | 1000 | 0.181 | 0.283 | 0.8672 | 0.4664 | 0.7293 | 0.569 |
+| synthetic_severe_drift_test | 1000 | 0.181 | 0.503 | 0.8296 | 0.3022 | 0.8398 | 0.4444 |
 
 ## 4. Impact of Delayed Labels on Performance Monitoring
 - **Immediate observability (Day 0):** Input drift (`logins_last_month`, `logins_3m`, `login_delta_3m`) and prediction score drift (`churn_probability`) are observable immediately when a new batch is scored.

@@ -34,8 +34,8 @@ The churn label is never sent. Extra columns are ignored by the classifier (`sco
 Response (a bare list is also accepted):
 
 ```json
-{"results": [{"customer_id": 15565701, "churn_probability": 0.281, "predicted_churn": false,
-              "risk_band": "medium", "threshold": 0.3662, "model_version": "churn-xgb-profile-v1",
+{"results": [{"customer_id": 15565701, "churn_probability": 0.156, "predicted_churn": false,
+              "risk_band": "medium", "threshold": 0.2, "model_version": "churn-xgb-profile-v1",
               "segment": 1, "persona": "Steady everyday user", "suggested_action": null}]}
 ```
 
