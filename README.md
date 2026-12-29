@@ -52,4 +52,18 @@ The generated-data notebooks automatically select the most recently modified com
 | [Team responsibilities](assign.txt) | Role assignments, handoffs, and checkpoints |
 | [Generation plan](docs/generate_data_plan/generate_plan.md) | Simulation assumptions, feature formulas, and monitoring scenarios |
 | [Verification plan](docs/generate_data_plan/verify_plan.md) | Technical checks, reference evidence, and sensitivity tests |
+| [KPI definitions and retention decision](docs/business/kpi_definitions.md) | Decision rule, KPIs, estimated CLV and retention-cost assumptions (observed vs estimated), sensitivity |
+| [EDA findings](reports/eda/eda_findings.md), [figures](reports/eda/figures) and [tables](reports/eda/tables) | Reproducible EDA: `python src/analytics/make_eda_report.py` ([analytics README](src/analytics/README.md)) |
+| [Staff lookup tool](src/app/README.md) | Streamlit app, prediction API contract and mock API |
 | [Raw data insights](docs/eda/eda_raw_insights.txt) and [generated data insights](docs/eda/eda_generated_insights.txt) | Main EDA findings for the original profiles and simulated behavior |
+
+## Analytics and staff lookup (Member 2)
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+python -m pip install -r requirements-analytics.txt
+python src/analytics/make_eda_report.py        # figures, tables and eda_findings.md under reports/eda/
+python -m pytest tests                         # unit tests for KPIs, EDA statistics and the app
+python src/app/mock_api.py --port 8000 &       # stand-in API until the real service is deployed
+API_BASE_URL=http://127.0.0.1:8000 streamlit run src/app/streamlit_app.py
+```

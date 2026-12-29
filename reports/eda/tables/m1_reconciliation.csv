@@ -1,0 +1,42 @@
+source,claim,member1_value,member2_value,match
+docs/eda/eda_raw_insights.txt,Customers,10000.0,10000.0,True
+docs/eda/eda_raw_insights.txt,Churned customers,2037.0,2037.0,True
+docs/eda/eda_raw_insights.txt,"Churn rate, %",20.37,20.37,True
+docs/eda/eda_raw_insights.txt,"Churn %, 1 product(s)",27.71,27.71,True
+docs/eda/eda_raw_insights.txt,"Churn %, 2 product(s)",7.58,7.58,True
+docs/eda/eda_raw_insights.txt,"Churn %, 3 product(s)",82.71,82.71,True
+docs/eda/eda_raw_insights.txt,"Churn %, 4 product(s)",100.0,100.0,True
+docs/eda/eda_raw_insights.txt,"Churn %, Germany",32.44,32.44,True
+docs/eda/eda_raw_insights.txt,"Churn %, France",16.15,16.15,True
+docs/eda/eda_raw_insights.txt,"Churn %, Spain",16.67,16.67,True
+docs/eda/eda_raw_insights.txt,"Churn %, inactive members",26.85,26.85,True
+docs/eda/eda_raw_insights.txt,"Churn %, active members",14.27,14.27,True
+docs/eda/eda_raw_insights.txt,"Churn %, female",25.07,25.07,True
+docs/eda/eda_raw_insights.txt,"Churn %, male",16.46,16.46,True
+docs/eda/eda_raw_insights.txt,"Median age, churned",45.0,45.0,True
+docs/eda/eda_raw_insights.txt,"Median age, retained",36.0,36.0,True
+docs/eda/eda_raw_insights.txt,"Pearson r, age vs churn",0.285,0.2853230378350697,True
+docs/eda/eda_raw_insights.txt,"Pearson r, products vs churn",-0.048,-0.047819864949440495,True
+docs/eda/eda_raw_insights.txt,"Churn %, balance > 0",24.08,24.08,True
+docs/eda/eda_raw_insights.txt,"Churn %, zero balance",13.82,13.82,True
+docs/eda/eda_raw_insights.txt,"Churn %, with credit card",20.18,20.18,True
+docs/eda/eda_raw_insights.txt,"Churn %, without credit card",20.81,20.81,True
+docs/eda/eda_raw_insights.txt,Lowest churn % across tenure years,17.22,17.22,True
+docs/eda/eda_raw_insights.txt,Highest churn % across tenure years,23.0,23.0,True
+docs/eda/eda_generated_insights.txt,Transactions,506854.0,506854.0,True
+docs/eda/eda_generated_insights.txt,Customer-month activity rows,60000.0,60000.0,True
+docs/eda/eda_generated_insights.txt,Customers with blank recency,14.0,14.0,True
+docs/eda/eda_generated_insights.txt,Customers with no transaction in 90 days,65.0,65.0,True
+docs/eda/eda_generated_insights.txt,"Bill payments, % of transactions",45.08,45.08,True
+docs/eda/eda_generated_insights.txt,"Outgoing transfers, % of transactions",34.95,34.95,True
+docs/eda/eda_generated_insights.txt,"Cash withdrawals, % of transactions",19.97,19.97,True
+docs/eda/eda_generated_insights.txt,"ATM share of cash withdrawals, %",84.96,84.96,True
+docs/eda/eda_generated_insights.txt,Active: transactions per customer-month,9.56,9.56,True
+docs/eda/eda_generated_insights.txt,Active: logins per customer-month,12.71,12.71,True
+docs/eda/eda_generated_insights.txt,Inactive: transactions per customer-month,7.26,7.26,True
+docs/eda/eda_generated_insights.txt,Inactive: logins per customer-month,10.63,10.63,True
+docs/eda/eda_generated_insights.txt,"Spearman, transactions vs logins (monthly)",0.71,0.710252181996095,True
+docs/eda/eda_generated_insights.txt,"Customer-months with a complaint, %",3.1,3.1,True
+docs/eda/eda_generated_insights.txt,"Customer-months with no transactions, %",4.26,4.26,True
+docs/eda/eda_generated_insights.txt,"Median 90-day transactions, retained",20.0,20.0,True
+docs/eda/eda_generated_insights.txt,"Median 90-day transactions, churned",19.0,19.0,True
