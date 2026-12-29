@@ -1,0 +1,361 @@
+{
+  "model_version": "churn-xgb-profile-v1",
+  "split": "test",
+  "n": 2000,
+  "positives": 383,
+  "threshold": 0.2,
+  "base_logit": -1.3499807119369507,
+  "base_probability": 0.20587352518109467,
+  "max_additivity_error": 5.960464477539062e-07,
+  "global_importance": [
+    {
+      "feature": "age",
+      "mean_abs_shap": 0.8691222071647644,
+      "shap_std": 0.9765324592590332,
+      "perm_pr_auc_mean": 0.2606178868665873,
+      "perm_pr_auc_std": 0.01361129044993693
+    },
+    {
+      "feature": "products_number",
+      "mean_abs_shap": 0.8375273942947388,
+      "shap_std": 1.0368832349777222,
+      "perm_pr_auc_mean": 0.2832959764662409,
+      "perm_pr_auc_std": 0.016002247631765013
+    },
+    {
+      "feature": "active_member",
+      "mean_abs_shap": 0.4155159294605255,
+      "shap_std": 0.4441867470741272,
+      "perm_pr_auc_mean": 0.09130956419591721,
+      "perm_pr_auc_std": 0.009046610645441914
+    },
+    {
+      "feature": "balance",
+      "mean_abs_shap": 0.28116583824157715,
+      "shap_std": 0.3213418424129486,
+      "perm_pr_auc_mean": 0.048330414674439416,
+      "perm_pr_auc_std": 0.006614717802550632
+    },
+    {
+      "feature": "gender",
+      "mean_abs_shap": 0.2740275263786316,
+      "shap_std": 0.28089264035224915,
+      "perm_pr_auc_mean": 0.005776722941443002,
+      "perm_pr_auc_std": 0.0036135027001867825
+    },
+    {
+      "feature": "country",
+      "mean_abs_shap": 0.260593444108963,
+      "shap_std": 0.32730811834335327,
+      "perm_pr_auc_mean": 0.045120878216623715,
+      "perm_pr_auc_std": 0.00538156645758181
+    },
+    {
+      "feature": "credit_score",
+      "mean_abs_shap": 0.17339226603507996,
+      "shap_std": 0.24598881602287292,
+      "perm_pr_auc_mean": 0.004297069331121878,
+      "perm_pr_auc_std": 0.0035014737023346242
+    },
+    {
+      "feature": "estimated_salary",
+      "mean_abs_shap": 0.1336132436990738,
+      "shap_std": 0.17420880496501923,
+      "perm_pr_auc_mean": 0.00022271805062568095,
+      "perm_pr_auc_std": 0.0036802208581686005
+    },
+    {
+      "feature": "tenure",
+      "mean_abs_shap": 0.07403320074081421,
+      "shap_std": 0.10275191068649292,
+      "perm_pr_auc_mean": -0.0005338000644600216,
+      "perm_pr_auc_std": 0.001765490584239361
+    },
+    {
+      "feature": "credit_card",
+      "mean_abs_shap": 0.013573931530117989,
+      "shap_std": 0.018768133595585823,
+      "perm_pr_auc_mean": -0.00011268837274249765,
+      "perm_pr_auc_std": 0.00047985846775358256
+    }
+  ],
+  "top_interactions": [
+    {
+      "feature_1": "balance",
+      "feature_2": "products_number",
+      "pair_label": "Balance (EUR) \u00d7 Products count",
+      "mean_abs_interaction": 0.3692139983177185
+    },
+    {
+      "feature_1": "balance",
+      "feature_2": "country",
+      "pair_label": "Balance (EUR) \u00d7 Country",
+      "mean_abs_interaction": 0.20575854182243347
+    },
+    {
+      "feature_1": "age",
+      "feature_2": "active_member",
+      "pair_label": "Age \u00d7 Active member",
+      "mean_abs_interaction": 0.20204007625579834
+    },
+    {
+      "feature_1": "country",
+      "feature_2": "products_number",
+      "pair_label": "Country \u00d7 Products count",
+      "mean_abs_interaction": 0.13505718111991882
+    },
+    {
+      "feature_1": "age",
+      "feature_2": "balance",
+      "pair_label": "Age \u00d7 Balance (EUR)",
+      "mean_abs_interaction": 0.07518209517002106
+    },
+    {
+      "feature_1": "age",
+      "feature_2": "estimated_salary",
+      "pair_label": "Age \u00d7 Estimated salary",
+      "mean_abs_interaction": 0.07239487767219543
+    },
+    {
+      "feature_1": "active_member",
+      "feature_2": "products_number",
+      "pair_label": "Active member \u00d7 Products count",
+      "mean_abs_interaction": 0.06223376467823982
+    },
+    {
+      "feature_1": "estimated_salary",
+      "feature_2": "gender",
+      "pair_label": "Estimated salary \u00d7 Gender",
+      "mean_abs_interaction": 0.06022193282842636
+    },
+    {
+      "feature_1": "credit_score",
+      "feature_2": "estimated_salary",
+      "pair_label": "Credit score \u00d7 Estimated salary",
+      "mean_abs_interaction": 0.0590224526822567
+    },
+    {
+      "feature_1": "credit_score",
+      "feature_2": "age",
+      "pair_label": "Credit score \u00d7 Age",
+      "mean_abs_interaction": 0.05570528656244278
+    }
+  ],
+  "subgroups": {
+    "products_number": [
+      {
+        "value": "1",
+        "n": 987,
+        "obs_churn": 0.2563323201621074,
+        "mean_shap": 0.3372434079647064
+      },
+      {
+        "value": "2",
+        "n": 944,
+        "obs_churn": 0.07415254237288135,
+        "mean_shap": -1.1718510389328003
+      },
+      {
+        "value": "3",
+        "n": 58,
+        "obs_churn": 0.8448275862068966,
+        "mean_shap": 3.217268943786621
+      },
+      {
+        "value": "4",
+        "n": 11,
+        "obs_churn": 1.0,
+        "mean_shap": 4.487878799438477
+      }
+    ],
+    "country": [
+      {
+        "value": "France",
+        "n": 1008,
+        "obs_churn": 0.16468253968253968,
+        "mean_shap": -0.22077327966690063
+      },
+      {
+        "value": "Germany",
+        "n": 483,
+        "obs_churn": 0.2981366459627329,
+        "mean_shap": 0.47379833459854126
+      },
+      {
+        "value": "Spain",
+        "n": 509,
+        "obs_churn": 0.14341846758349705,
+        "mean_shap": -0.09568515419960022
+      }
+    ],
+    "active_member": [
+      {
+        "value": "0",
+        "n": 971,
+        "obs_churn": 0.25231719876416064,
+        "mean_shap": 0.3871234357357025
+      },
+      {
+        "value": "1",
+        "n": 1029,
+        "obs_churn": 0.13411078717201166,
+        "mean_shap": -0.44230809807777405
+      }
+    ],
+    "gender": [
+      {
+        "value": "Female",
+        "n": 931,
+        "obs_churn": 0.24597207303974222,
+        "mean_shap": 0.2739734649658203
+      },
+      {
+        "value": "Male",
+        "n": 1069,
+        "obs_churn": 0.14405986903648269,
+        "mean_shap": -0.27407461404800415
+      }
+    ],
+    "age_band": [
+      {
+        "value": "18-30",
+        "n": 406,
+        "obs_churn": 0.06157635467980296,
+        "mean_shap": -1.1983565092086792
+      },
+      {
+        "value": "31-40",
+        "n": 879,
+        "obs_churn": 0.10693970420932879,
+        "mean_shap": -0.6478907465934753
+      },
+      {
+        "value": "41-50",
+        "n": 467,
+        "obs_churn": 0.32762312633832974,
+        "mean_shap": 0.6355319023132324
+      },
+      {
+        "value": "51-60",
+        "n": 159,
+        "obs_churn": 0.559748427672956,
+        "mean_shap": 1.760425090789795
+      },
+      {
+        "value": "61+",
+        "n": 89,
+        "obs_churn": 0.24719101123595505,
+        "mean_shap": 0.35351186990737915
+      }
+    ],
+    "balance_zero": [
+      {
+        "value": "EUR 0",
+        "n": 730,
+        "obs_churn": 0.136986301369863,
+        "mean_shap": -0.20930416882038116
+      },
+      {
+        "value": "EUR > 0",
+        "n": 1270,
+        "obs_churn": 0.22283464566929134,
+        "mean_shap": 0.0011475438950583339
+      }
+    ]
+  },
+  "case_studies": [
+    {
+      "title": "High-risk customer (flagged)",
+      "risk_band": "high",
+      "customer_id": 15744873,
+      "churn_probability": 0.7869795560836792,
+      "actual_churn": 1,
+      "profile": {
+        "age": 48,
+        "country": "Germany",
+        "gender": "Female",
+        "products_number": 1,
+        "active_member": 0,
+        "balance": 143595.87,
+        "credit_score": 657,
+        "tenure": 5,
+        "credit_card": 0,
+        "estimated_salary": 101314.65
+      },
+      "shap_values": {
+        "age": 1.2958838939666748,
+        "country": 0.6809356212615967,
+        "active_member": 0.4429595172405243,
+        "products_number": 0.4416112005710602,
+        "balance": -0.1894512176513672,
+        "gender": 0.1755361109972,
+        "estimated_salary": -0.13376913964748383,
+        "tenure": -0.04856524243950844,
+        "credit_card": -0.005413060076534748,
+        "credit_score": -0.002932715928182006
+      }
+    },
+    {
+      "title": "Medium-risk customer (watchlist)",
+      "risk_band": "medium",
+      "customer_id": 15695492,
+      "churn_probability": 0.15443730354309082,
+      "actual_churn": 0,
+      "profile": {
+        "age": 29,
+        "country": "France",
+        "gender": "Female",
+        "products_number": 1,
+        "active_member": 0,
+        "balance": 156569.43,
+        "credit_score": 439,
+        "tenure": 6,
+        "credit_card": 1,
+        "estimated_salary": 180598.66
+      },
+      "shap_values": {
+        "age": -1.1021195650100708,
+        "estimated_salary": 0.4129492938518524,
+        "balance": -0.3586060106754303,
+        "active_member": 0.3208543062210083,
+        "gender": 0.27101537585258484,
+        "country": -0.22759652137756348,
+        "products_number": 0.19988484680652618,
+        "tenure": 0.0731540098786354,
+        "credit_score": 0.06534511595964432,
+        "credit_card": -0.0051137907430529594
+      }
+    },
+    {
+      "title": "Low-risk customer (loyal)",
+      "risk_band": "low",
+      "customer_id": 15575748,
+      "churn_probability": 0.028457777574658394,
+      "actual_churn": 0,
+      "profile": {
+        "age": 36,
+        "country": "France",
+        "gender": "Male",
+        "products_number": 2,
+        "active_member": 1,
+        "balance": 68881.59,
+        "credit_score": 809,
+        "tenure": 9,
+        "credit_card": 0,
+        "estimated_salary": 109135.11
+      },
+      "shap_values": {
+        "products_number": -1.0281482934951782,
+        "age": -0.6160885691642761,
+        "gender": -0.40025222301483154,
+        "active_member": -0.30729544162750244,
+        "balance": 0.2306816577911377,
+        "estimated_salary": 0.19844424724578857,
+        "credit_score": -0.19015726447105408,
+        "country": -0.15787144005298615,
+        "credit_card": 0.051203735172748566,
+        "tenure": 0.03899800777435303
+      }
+    }
+  ]
+}
