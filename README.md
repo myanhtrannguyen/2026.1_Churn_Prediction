@@ -1,11 +1,11 @@
 # Customer Churn Prediction and Segmentation for a Digital Bank
 
-Which bank customers are likely to leave, and how should the bank contact them? This group project for the course Business Analytics answers this with a churn model, three customer personas, a prediction API, a lookup app for bank staff and monthly monitoring.
+Which bank customers are likely to leave, and how should the bank contact them? This group project for the course Introduction to Business Analytics answers this with a churn model, three customer personas, a prediction API, a lookup app for bank staff and monthly monitoring.
 
 | Live service | Link |
 |---|---|
-| Staff lookup app | <https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/> |
-| Prediction API | [https://two026-1-churn-prediction.onrender.com](https://two026-1-churn-prediction.onrender.com/docs) |
+| Staff lookup app | [Open the app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/) |
+| Prediction API | [Open the API documentation](https://two026-1-churn-prediction.onrender.com/docs) |
 
 Both use free plans. After a quiet period the first request can take about a minute. How they were deployed: [deployment guide](docs/deployment.md).
 

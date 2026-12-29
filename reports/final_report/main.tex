@@ -2,7 +2,13 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+\usepackage{XCharter}
+\usepackage[charter,vvarbb]{newtxmath}
+% Digits and upright text in formulas use Charter with every LaTeX engine.
+\SetSymbolFont{operators}{normal}{OT1}{XCharter-TLF}{m}{n}
+\SetSymbolFont{operators}{bold}{OT1}{XCharter-TLF}{b}{n}
+\SetMathAlphabet{\mathrm}{normal}{OT1}{XCharter-TLF}{m}{n}
+\SetMathAlphabet{\mathrm}{bold}{OT1}{XCharter-TLF}{b}{n}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath}

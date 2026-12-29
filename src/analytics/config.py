@@ -14,6 +14,7 @@ RAW_CSV = REPO_ROOT / "data" / "raw" / "Bank Customer Churn Prediction.csv"
 GENERATED_DIR = REPO_ROOT / "data" / "generate"
 EDA_DIR = REPO_ROOT / "reports" / "eda"
 FIGURES_DIR = EDA_DIR / "figures"
+FONTS_DIR = Path(__file__).resolve().parent / "fonts"  # Lato, SIL Open Font License
 TABLES_DIR = EDA_DIR / "tables"
 
 # Provenance tags printed on every chart (R7).
