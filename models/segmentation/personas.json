@@ -1,0 +1,14 @@
+{
+  "0": {
+    "persona": "High-Friction Service Risk",
+    "suggested_action": "Prioritize proactive service recovery call and fee/issue resolution within 48 hours."
+  },
+  "1": {
+    "persona": "Core Steady Banking Users",
+    "suggested_action": "Maintain engagement with targeted mobile-app nudges and periodic balance/product check-ins."
+  },
+  "2": {
+    "persona": "High-Activity Digital Loyalists",
+    "suggested_action": "Reward engagement with loyalty perks or cross-sell savings/investment products."
+  }
+}

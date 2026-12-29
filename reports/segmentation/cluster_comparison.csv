@@ -1,0 +1,9 @@
+algorithm,k,silhouette,calinski_harabasz,davies_bouldin,min_cluster_share,max_cluster_share,stability_ari
+kmeans,3,0.363,1854.91,1.1378,0.0836,0.7586,0.9849
+agglomerative_ward,3,0.3487,1690.73,1.1797,0.0867,0.7433,
+kmeans,4,0.217,1728.23,1.3642,0.0688,0.5128,0.8375
+agglomerative_ward,4,0.3466,1558.95,1.134,0.0381,0.7052,
+kmeans,5,0.2408,1722.39,1.2377,0.0238,0.5347,0.9609
+agglomerative_ward,5,0.2661,1456.17,1.2471,0.0381,0.7052,
+kmeans,6,0.2005,1680.04,1.2749,0.0206,0.2961,0.9535
+agglomerative_ward,6,0.1247,1349.21,1.6694,0.0381,0.3722,

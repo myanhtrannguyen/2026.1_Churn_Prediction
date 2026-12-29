@@ -1,0 +1,19 @@
+{
+  "model_version": "seg-kmeans-k3-v1",
+  "algorithm": "kmeans",
+  "n_clusters": 3,
+  "input_columns": [
+    "recency_days",
+    "frequency_90d",
+    "monetary_90d_cents",
+    "mobile_share_90d",
+    "txn_delta_3m",
+    "login_delta_3m",
+    "logins_3m",
+    "complaints_3m"
+  ],
+  "split_file": "data/splits/splits.csv",
+  "fit_on": "train",
+  "train_rows": 6400,
+  "total_rows": 10000
+}

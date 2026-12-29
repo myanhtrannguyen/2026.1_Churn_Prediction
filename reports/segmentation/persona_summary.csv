@@ -1,0 +1,4 @@
+segment,persona,total_customers,sample_share,churn_rate,suggested_action,recency_days,frequency_90d,monetary_90d_cents,mobile_share_90d,txn_delta_3m,login_delta_3m,logins_3m,complaints_3m,balance,age,products_number,active_member
+0,High-Friction Service Risk,860,0.086,0.1779,Prioritize proactive service recovery call and fee/issue resolution within 48 hours.,8.546,22.254,185496.256,0.519,-0.467,-0.37,31.978,1.086,75767.523,38.841,1.529,0.52
+1,Core Steady Banking Users,7515,0.7515,0.2067,Maintain engagement with targeted mobile-app nudges and periodic balance/product check-ins.,9.147,18.023,153431.514,0.528,-1.426,-1.266,28.547,0.0,76574.366,38.836,1.526,0.488
+2,High-Activity Digital Loyalists,1625,0.1625,0.2037,Reward engagement with loyalty perks or cross-sell savings/investment products.,2.042,64.181,556756.239,0.552,16.379,13.069,70.058,0.029,77663.416,39.232,1.5,0.627

@@ -1,0 +1,106 @@
+{
+  "model_version": "churn-xgb-profile-v1",
+  "trained_on": "2026-12-13",
+  "model": {
+    "model": "xgboost",
+    "treatment": "none",
+    "feature_set": "profile_only"
+  },
+  "hyperparameters": {
+    "colsample_bytree": 0.6862310751992584,
+    "learning_rate": 0.0289643995320247,
+    "max_depth": 4,
+    "min_child_weight": 1,
+    "n_estimators": 588,
+    "reg_lambda": 0.21850241494327285,
+    "subsample": 0.7820542408522237
+  },
+  "input_columns": [
+    "credit_score",
+    "country",
+    "gender",
+    "age",
+    "tenure",
+    "balance",
+    "products_number",
+    "credit_card",
+    "active_member",
+    "estimated_salary"
+  ],
+  "categorical_values": {
+    "country": [
+      "France",
+      "Germany",
+      "Spain"
+    ],
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "products_number": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "binary_columns": [
+    "credit_card",
+    "active_member"
+  ],
+  "excluded_from_inputs": [
+    "customer_id",
+    "churn",
+    "as_of_date",
+    "batch_id"
+  ],
+  "threshold": 0.36623141169548035,
+  "threshold_rule": {
+    "rule": "max F1 on validation (placeholder until retention costs are agreed)"
+  },
+  "risk_bands": {
+    "low": [
+      0.0,
+      0.20671875
+    ],
+    "medium": [
+      0.20671875,
+      0.36623141169548035
+    ],
+    "high": [
+      0.36623141169548035,
+      1.0
+    ]
+  },
+  "train_churn_rate": 0.20671875,
+  "metrics": {
+    "validation": {
+      "roc_auc": 0.8602963058192216,
+      "pr_auc": 0.6955473830424515,
+      "precision": 0.6678082191780822,
+      "recall": 0.5891238670694864,
+      "f1": 0.6260032102728732,
+      "flagged_share": 0.1825
+    },
+    "test": {
+      "roc_auc": 0.8697197369334632,
+      "pr_auc": 0.7170428580118067,
+      "precision": 0.6534391534391535,
+      "recall": 0.6449086161879896,
+      "f1": 0.6491458607095927,
+      "flagged_share": 0.189
+    }
+  },
+  "split": {
+    "file": "data/splits/splits.csv",
+    "fit_on": "train",
+    "threshold_on": "validation",
+    "reported_on": "test"
+  },
+  "versions": {
+    "python": "3.14.7",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1"
+  },
+  "label_caveat": "Kaggle churn label; observation date and horizon unconfirmed. 'Churn next quarter' is a project objective, not a property of the data."
+}
