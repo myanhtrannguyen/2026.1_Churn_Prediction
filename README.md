@@ -6,9 +6,9 @@ Which bank customers are likely to leave, and how should the bank contact them? 
 
 The app and the API run on free plans, so the first request can take about a minute. In the app, try customer `15744873` (high risk), `15695492` (medium) or `15575748` (low).
 
-## How it works
+## System architecture
 
-![How data moves through the system](reports/summary_figures/01_architecture.png)
+![System architecture](reports/summary_figures/01_architecture.png)
 
 The churn model gives each customer a risk score, which decides whether the bank acts. The persona decides how the bank contacts the customer. Staff see both in the app, and a monthly job checks whether the models need to be trained again.
 
