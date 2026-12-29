@@ -21,6 +21,7 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
@@ -37,7 +38,7 @@ for entry in (ROOT, ROOT / "src"):
         sys.path.insert(0, str(entry))
 
 from analytics import eda_stats as stats  # noqa: E402
-from analytics.config import COLORS  # noqa: E402
+from analytics.config import COLORS, FONTS_DIR  # noqa: E402
 from analytics.data_loading import load_generated, load_raw  # noqa: E402
 from analytics.kpi import EconomicsParams  # noqa: E402
 from src.models.classification.scoring import ChurnScorer  # noqa: E402
@@ -45,6 +46,9 @@ from src.models.classification.thresholds import (  # noqa: E402
     business_threshold_curve,
     customer_economics,
 )
+
+for font_file in FONTS_DIR.glob("*.ttf"):
+    font_manager.fontManager.addfont(font_file)
 
 REPORTS = ROOT / "reports"
 OUT_DIR = REPORTS / "final_report" / "figures"
@@ -68,7 +72,7 @@ DIVERGING_MAP = LinearSegmentedColormap.from_list("diverging", [BLUE, "#ffffff",
 
 STYLE = {
     "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "font.sans-serif": ["Lato", "DejaVu Sans"],
     "font.size": BODY,
     "text.color": INK,
     "axes.edgecolor": INK,
@@ -612,7 +616,7 @@ def factor_effects() -> Figure:
     fig, axes = plt.subplots(
         2, 1, figsize=(5.2, 3.4), sharex=True, height_ratios=[len(t) for t in tables]
     )
-    fig.subplots_adjust(left=0.37, right=0.98, bottom=0.115, top=0.94, hspace=0.21)
+    fig.subplots_adjust(left=0.37, right=0.98, bottom=0.13, top=0.94, hspace=0.21)
     for ax, table, title in zip(axes, tables, groups.values(), strict=True):
         y = range(len(table))
         colors = np.where(table["significant"], BLUE, "white")

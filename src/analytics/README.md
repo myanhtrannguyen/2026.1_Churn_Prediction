@@ -34,6 +34,7 @@ churn-rate bars show group sizes and 95% Wilson intervals.
 | `strategy.py` | Persona by risk band tables and contact value on the test customers (`reports/strategy/`) |
 | `summary_figures.py` | Architecture, persona and risk figures for the README and slides (`reports/summary_figures/`) |
 | `report_figures.py` | All figures of the final report (`reports/final_report/figures/`) |
+| `fonts/` | Lato, the font of the report figures and the architecture figure (SIL Open Font License) |
 
 Notebook: [`eda_member2.ipynb`](eda_member2.ipynb) walks through the outputs and has no logic of its own.
 Tests: `python -m pytest tests/analytics`.
