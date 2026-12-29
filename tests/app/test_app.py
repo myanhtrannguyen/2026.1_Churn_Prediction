@@ -7,6 +7,7 @@ import pytest
 import requests
 from streamlit.testing.v1 import AppTest
 
+from analytics.data_loading import load_raw
 from app import api_client, lookup, mock_api
 from app.api_client import (
     ApiError,
@@ -230,6 +231,19 @@ def test_choose_action_rules():
     )
 
 
+def test_cost_check_agrees_with_the_strategy_tables(customers):
+    """The app and reports/strategy must count the same high-risk customers as not worth an offer."""
+    from analytics import strategy
+
+    high = strategy.scored_test_customers().query("risk_band == 'high'").set_index("customer_id")
+    churn = lookup.overall_churn_rate()
+    skipped = sum(
+        not lookup.value_context(customers.loc[i], score, churn).worth_contacting
+        for i, score in high["score"].items()
+    )
+    assert skipped == (high["score"] < high["break_even"]).sum() == 107
+
+
 def test_behaviour_summary_handles_missing_recency(customers):
     blank = customers[customers["recency_days"].isna()].iloc[0]
     assert lookup.behaviour_summary(blank)["Last transaction"] == "none in 6 months"
@@ -353,7 +367,7 @@ def test_percentile_and_comparisons(customers):
 
 
 def test_peer_churn_widens_small_groups():
-    raw = lookup.load_raw()
+    raw = load_raw()
     big = pd.Series({"age": 35, "products_number": 1, "country": "France"})
     peers = lookup.peer_churn(big, raw)
     assert peers["n"] >= 150 and 0 <= peers["rate"] <= 1

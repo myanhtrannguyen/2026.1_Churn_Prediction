@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
 
+from analytics.data_loading import load_raw  # noqa: E402
 from app import components as ui  # noqa: E402
 from app import lookup  # noqa: E402
 from app.api_client import (  # noqa: E402
@@ -34,7 +35,7 @@ def customers():
 
 @st.cache_data(show_spinner=False)
 def raw_data():
-    return lookup.load_raw()
+    return load_raw()
 
 
 @st.cache_data(show_spinner=False)
@@ -55,6 +56,9 @@ def api_status(base_url: str) -> dict:
 def html(fragment: str) -> None:
     st.markdown(fragment, unsafe_allow_html=True)
 
+
+# Test customers with high, medium and low risk, and one whose offer would cost more than it saves.
+EXAMPLE_IDS = (15744873, 15695492, 15575748, 15684181)
 
 PROFILE_ITEMS = (
     ("Age", lambda r: f"{int(r['age'])}"),
@@ -98,12 +102,11 @@ def main() -> None:
     )
 
     data = customers()
-    examples = data.index[:5].tolist()
     with st.form("lookup", border=False):
         field, button = st.columns([4, 1], vertical_alignment="bottom")
-        text = field.text_input("Customer ID", placeholder=f"For example {examples[0]}")
+        text = field.text_input("Customer ID", placeholder=f"For example {EXAMPLE_IDS[0]}")
         submitted = button.form_submit_button("Look up")
-    html(f"<div class='rd-hint'>Sample IDs: {', '.join(str(i) for i in examples)}</div>")
+    html(f"<div class='rd-hint'>Sample IDs: {', '.join(str(i) for i in EXAMPLE_IDS)}</div>")
 
     if submitted:
         try:

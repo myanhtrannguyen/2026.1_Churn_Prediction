@@ -5,6 +5,7 @@ Pure functions (no Streamlit import) so they can be unit tested.
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,9 +13,12 @@ from pathlib import Path
 import pandas as pd
 
 from analytics import kpi
-from analytics.data_loading import find_generated_dir, load_raw
+from analytics.config import REPO_ROOT
+from analytics.data_loading import find_generated_dir
 from analytics.eda_stats import age_band
 from app.api_client import Prediction
+
+MODEL_METADATA = REPO_ROOT / "models" / "classification" / "churn_model_metadata.json"
 
 # Columns sent to the API. The churn label is never sent and never shown to staff.
 RECORD_COLUMNS = (
@@ -57,8 +61,9 @@ def load_customers(run_dir: Path | None = None) -> pd.DataFrame:
 
 
 def overall_churn_rate() -> float:
-    """Observed churn rate, used as the retention term of the CLV estimate."""
-    return kpi.churn_rate(load_raw()["churn"])
+    """Churn rate used in the CLV estimate: the training rate, as in the model's own reports."""
+    metadata = json.loads(MODEL_METADATA.read_text(encoding="utf-8"))
+    return metadata["threshold_rule"]["clv_churn_rate"]
 
 
 def parse_customer_id(text: str) -> int:
