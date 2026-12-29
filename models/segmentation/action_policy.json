@@ -1,0 +1,21 @@
+{
+  "policy_version": "retention-actions-v1",
+  "note": "One action per persona (key = segment number) and risk band. High risk gets a personal contact with an offer, medium risk gets a low-cost message, low risk gets no retention spend.",
+  "actions": {
+    "0": {
+      "high": "Call within 48 hours. Solve the customer's open complaint first, then make a personal retention offer.",
+      "medium": "Send a service follow-up message with a direct contact for any open problem. No offer yet.",
+      "low": "No retention offer. Make sure recent complaints are closed."
+    },
+    "1": {
+      "high": "Call within 48 hours with a personal retention offer, such as a fee waiver or a better savings rate.",
+      "medium": "Send an app or e-mail message about a product that fits the customer. No offer yet.",
+      "low": "No retention action. Keep the customer in normal communication."
+    },
+    "2": {
+      "high": "Send a personal retention offer in the app and follow up by phone within 48 hours.",
+      "medium": "Send an in-app message about useful features and loyalty benefits. No offer yet.",
+      "low": "No retention action. The customer can receive the usual savings or investment suggestions."
+    }
+  }
+}

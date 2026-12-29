@@ -114,16 +114,23 @@ GENERIC_ACTIONS = {
     "medium": "Send an in-app or e-mail nudge and review product fit at the next contact.",
     "low": "No retention action. Keep the customer in standard communications.",
 }
-LOW_VALUE_HIGH_RISK = "High churn risk but low expected value: use a low-cost automated message instead of an agent call."
+LOW_VALUE_HIGH_RISK = (
+    "Send an automated message instead of calling. The churn risk is high, but a personal offer "
+    "is expected to cost more than it saves for this customer."
+)
 
 
 def choose_action(prediction: Prediction, value: ValueContext) -> tuple[str, str]:
-    """(action text, source). The API's own suggestion wins; otherwise a generic rule is used."""
-    if prediction.suggested_action:
-        return prediction.suggested_action, "Prediction API"
+    """(action text, source).
+
+    The API chooses the action from persona and risk band. It does not know the business
+    assumptions, so the app replaces a costly high-risk action when it is not worth its cost.
+    """
     if prediction.risk_band == "high" and not value.worth_contacting:
-        return LOW_VALUE_HIGH_RISK, "Generic rule (risk band and estimated value)"
-    return GENERIC_ACTIONS[prediction.risk_band], "Generic rule (risk band)"
+        return LOW_VALUE_HIGH_RISK, "Cost check on estimated customer value"
+    if prediction.suggested_action:
+        return prediction.suggested_action, "Retention policy for this segment and risk level"
+    return GENERIC_ACTIONS[prediction.risk_band], "General rule for this risk level"
 
 
 def _days_ago(days: int) -> str:

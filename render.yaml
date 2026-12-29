@@ -1,0 +1,13 @@
+# Render deployment of the prediction API. Step-by-step guide: docs/deployment.md
+services:
+  - type: web
+    name: churn-prediction-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r src/api/requirements.txt
+    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8

@@ -16,7 +16,13 @@ import streamlit as st  # noqa: E402
 
 from app import components as ui  # noqa: E402
 from app import lookup  # noqa: E402
-from app.api_client import ApiError, ApiUnavailable, PredictionClient, resolve_base_url  # noqa: E402
+from app.api_client import (  # noqa: E402
+    ApiError,
+    ApiStarting,
+    ApiUnavailable,
+    PredictionClient,
+    resolve_base_url,
+)
 
 st.set_page_config(page_title="Retention Desk", layout="wide", initial_sidebar_state="collapsed")
 
@@ -40,6 +46,8 @@ def churn_rate() -> float:
 def api_status(base_url: str) -> dict:
     try:
         return {"ok": True, **PredictionClient(base_url, timeout=3).health()}
+    except ApiStarting:
+        return {"ok": False, "starting": True}
     except ApiError as exc:
         return {"ok": False, "error": str(exc)}
 
@@ -81,7 +89,9 @@ def show_result(customer_id, row, prediction) -> None:
 def main() -> None:
     html(ui.css())
     base_url = resolve_base_url(st.secrets)
-    html(ui.topbar(api_status(base_url)))
+    topbar = st.empty()
+    status = api_status(base_url)
+    topbar.markdown(ui.topbar(status), unsafe_allow_html=True)
     html(
         "<div class='rd-h1'>Customer lookup</div>"
         "<div class='rd-sub'>Check a customer's churn risk and the recommended retention action.</div>"
@@ -105,7 +115,12 @@ def main() -> None:
             html(ui.alert(str(exc), "warn"))
         else:
             try:
-                with st.spinner("Scoring customer"):
+                message = (
+                    "Scoring customer"
+                    if status["ok"]
+                    else "The prediction service is waking up. This can take about a minute."
+                )
+                with st.spinner(message):
                     prediction = PredictionClient(base_url).predict(lookup.build_record(row))
             except ApiUnavailable:
                 html(
@@ -121,6 +136,9 @@ def main() -> None:
                     + ui.sheet(details(row))
                 )
             else:
+                if not status["ok"]:  # it has answered now, so refresh the status line
+                    api_status.clear()
+                    topbar.markdown(ui.topbar(api_status(base_url)), unsafe_allow_html=True)
                 show_result(customer_id, row, prediction)
 
     html(

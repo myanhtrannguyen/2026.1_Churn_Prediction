@@ -1,0 +1,5 @@
+# Packages for the Streamlit app only (Streamlit Community Cloud installs this file).
+pandas==3.1.2
+numpy==2.5.5
+streamlit==1.68.0
+requests==2.34.2

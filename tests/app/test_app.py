@@ -7,9 +7,10 @@ import pytest
 import requests
 from streamlit.testing.v1 import AppTest
 
-from app import lookup, mock_api
+from app import api_client, lookup, mock_api
 from app.api_client import (
     ApiError,
+    ApiStarting,
     ApiUnavailable,
     Prediction,
     PredictionClient,
@@ -106,6 +107,45 @@ def test_client_http_error_and_bad_json(monkeypatch):
         PredictionClient().health()
 
 
+class _Reply:
+    def __init__(self, status, body=None):
+        self.status_code, self.text, self._body = status, "", body
+
+    def json(self):
+        return self._body
+
+
+def test_lookup_waits_while_the_service_starts(monkeypatch):
+    replies = [_Reply(503), _Reply(502), _Reply(200, {"results": [GOOD]})]
+    pauses = []
+    monkeypatch.setattr(requests, "request", lambda *a, **k: replies.pop(0))
+    monkeypatch.setattr(api_client.time, "sleep", pauses.append)
+    assert PredictionClient().predict({}).customer_id == 1
+    assert len(pauses) == 2
+
+
+def test_status_check_does_not_wait(monkeypatch):
+    calls = []
+
+    def reply(*args, timeout, **kwargs):
+        calls.append(timeout)
+        return _Reply(503)
+
+    monkeypatch.setattr(requests, "request", reply)
+    with pytest.raises(ApiStarting):
+        PredictionClient(timeout=3).health()
+    assert calls == [3]
+
+
+def test_lookup_gives_up_after_the_waiting_time(monkeypatch):
+    clock = iter(range(0, 10_000, 20))
+    monkeypatch.setattr(requests, "request", lambda *a, **k: _Reply(503))
+    monkeypatch.setattr(api_client.time, "sleep", lambda s: None)
+    monkeypatch.setattr(api_client.time, "monotonic", lambda: next(clock))
+    with pytest.raises(ApiStarting):
+        PredictionClient().predict({})
+
+
 def test_client_accepts_bare_list_response(monkeypatch):
     class R:
         status_code, text = 200, ""
@@ -181,8 +221,13 @@ def test_choose_action_rules():
     assert lookup.choose_action(_pred("high"), worth)[0] == lookup.GENERIC_ACTIONS["high"]
     assert lookup.choose_action(_pred("high"), not_worth)[0] == lookup.LOW_VALUE_HIGH_RISK
     assert lookup.choose_action(_pred("low"), worth)[0] == lookup.GENERIC_ACTIONS["low"]
-    text, source = lookup.choose_action(_pred("medium", "Offer X"), worth)
-    assert text == "Offer X" and source == "Prediction API"
+    text, source = lookup.choose_action(_pred("medium", "Offer X"), not_worth)
+    assert text == "Offer X" and source.startswith("Retention policy")
+    # A personal offer is replaced only when the risk is high and the offer does not pay off.
+    assert lookup.choose_action(_pred("high", "Offer X"), worth)[0] == "Offer X"
+    assert (
+        lookup.choose_action(_pred("high", "Offer X"), not_worth)[0] == lookup.LOW_VALUE_HIGH_RISK
+    )
 
 
 def test_behaviour_summary_handles_missing_recency(customers):
@@ -293,6 +338,7 @@ def test_topbar_states():
     from app import components as ui
 
     assert "unreachable" in ui.topbar({"ok": False}) and "rd-dot bad" in ui.topbar({"ok": False})
+    assert "is starting" in ui.topbar({"ok": False, "starting": True})
     mock = ui.topbar({"ok": True, "mock": True})
     assert "MOCK" in mock and "rd-dot warn" in mock
     assert "rd-dot ok" in ui.topbar({"ok": True, "model_version": "v1"})
