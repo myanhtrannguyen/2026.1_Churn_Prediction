@@ -1,102 +1,87 @@
 # Customer Churn Prediction and Segmentation for a Digital Bank
 
-Which bank customers are likely to leave, and how should the bank contact them? This group project for the course Introduction to Business Analytics answers this with a churn model, three customer personas, a prediction API, a lookup app for bank staff and monthly monitoring.
+Which bank customers are likely to leave, and how should the bank contact them? This group project for the course Introduction to Business Analytics predicts churn for 10,000 customers, groups them into three personas and gives bank staff a recommended action for each customer. By contacting 30% of the test customers, the bank reaches 76% of those who leave.
 
-| Live service | Link |
-|---|---|
-| Staff lookup app | [Open the app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/) |
-| Prediction API | [Open the API documentation](https://two026-1-churn-prediction.onrender.com/docs) |
+**[Read the report (PDF)](reports/final_report/report.pdf)** | **[Open the staff app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/)** | **[Open the API documentation](https://two026-1-churn-prediction.onrender.com/docs)**
 
-Both use free plans. After a quiet period the first request can take about a minute. How they were deployed: [deployment guide](docs/deployment.md).
+The app and the API run on free plans, so the first request can take about a minute. In the app, try customer `15744873` (high risk), `15695492` (medium) or `15575748` (low).
+
+## How it works
 
 ![How data moves through the system](reports/summary_figures/01_architecture.png)
 
-**Results on 2,000 test customers**
+The churn model gives each customer a risk score, which decides whether the bank acts. The persona decides how the bank contacts the customer. Staff see both in the app, and a monthly job checks whether the models need to be trained again.
 
-- The model selects 30% of the customers and finds 76% of those who leave (ROC-AUC 0.870).
-- Age, number of products and activity matter most. Customers aged 50 to 59 leave most often (56%).
-- The churn score decides who is contacted; the persona decides how.
+## Data
 
-The profiles and churn labels are real data from [Kaggle](https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset). Transactions, logins and complaints are **simulated** and do not explain why customers leave. All money values are estimates based on team assumptions.
+| Data | Source | Size |
+|---|---|---|
+| Customer profiles and churn labels | Real, from [Kaggle](https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset) | 10,000 customers |
+| Transactions | Simulated, January to June 2025 | 506,854 transactions |
+| App logins and complaints | Simulated, January to June 2025 | 60,000 monthly records |
 
-## Start here
+The simulation does not use the churn label, so the simulated behaviour shapes the personas but does not explain why customers leave. The [data dictionary](docs/data_dictionary.md) describes every column ([Excel version](docs/data_dictionary.xlsx)). Two more documents cover the [cleaning rules](docs/data_cleaning.md) and the [checks of the simulated data](docs/synthetic_data_realism.md).
 
-| You want to see | Open |
-|---|---|
-| The final report | [PDF](reports/final_report/report.pdf) |
-| All results, limits and the demo plan | [Project summary](docs/project_summary.md) |
-| What to do for each customer group | [Retention strategy](docs/business/retention_strategy.md) |
-| Every table and column | [Data dictionary](docs/data_dictionary.md) ([Excel](docs/data_dictionary.xlsx)) |
-| Cleaning decisions with counts | [Data cleaning](docs/data_cleaning.md) |
-| How realistic the simulated data is | [Synthetic data realism](docs/synthetic_data_realism.md) |
-| Exploration of the data | [EDA findings](reports/eda/eda_findings.md) |
-| Model comparison and threshold | [Model comparison](reports/classification/model_comparison.md), [threshold analysis](reports/classification/threshold_analysis.md) |
-| Personas | [Segmentation report](reports/segmentation/segmentation_report.md) |
-| Monitoring | [Report](reports/monitoring/monitoring_report.md), [dashboard notebook](src/monitoring/monitoring_dashboard.ipynb) |
-| Business assumptions | [KPI definitions](docs/business/kpi_definitions.md) |
+## Results
 
-## Install
+**Exploration.** Customers aged 50 to 59 leave most often (56%, against 20% overall). Churn is also high in Germany (32%) and among inactive members (27%). See the [EDA findings](reports/eda/eda_findings.md).
 
-Python 3.12, from the repository root:
+**Churn model.** We compared three models on 2,000 test customers and selected XGBoost, which had the highest PR-AUC on the validation customers. See the [model comparison](reports/classification/model_comparison.md) and the [choice of threshold](reports/classification/threshold_analysis.md).
+
+| Model | ROC-AUC | PR-AUC |
+|---|---:|---:|
+| Logistic regression | 0.842 | 0.617 |
+| Random forest | 0.872 | 0.704 |
+| **XGBoost (selected)** | 0.870 | 0.717 |
+
+**Personas.** K-means finds three groups that differ in activity and complaints. Their churn rates are similar, so the persona guides the message and not the choice of customers. See the [segmentation report](reports/segmentation/segmentation_report.md).
+
+| Persona | Customers | Churn rate | Behaviour | Action at high risk |
+|---|---:|---:|---|---|
+| Core Steady Banking Users | 75% | 20.7% | Least active, no recent complaints | Call within 48 hours with a personal offer |
+| High-Activity Digital Loyalists | 16% | 20.4% | About three times as many transactions as the other groups | Offer in the app, then a call within 48 hours |
+| High-Friction Service Risk | 9% | 17.8% | About one complaint in three months | Solve the complaint first, then make an offer |
+
+**Retention strategy.** We recommend a personal offer only where it is expected to pay off. On the test customers this means 497 contacts, a cost of EUR 204,165 and a net value of EUR 231,168. These amounts rest on our own [business assumptions](docs/business/kpi_definitions.md). See the [retention strategy](docs/business/retention_strategy.md) for all persona and risk groups.
+
+**Monitoring.** The monthly job raised no alert on two normal batches, an alert on a simulated drop in logins, and a retraining signal on a stress test. See the [monitoring report](reports/monitoring/monitoring_report.md) and the [dashboard notebook](src/monitoring/monitoring_dashboard.ipynb).
+
+## Run the project
+
+Python 3.12, from the repository root. On macOS, XGBoost also needs `brew install libomp`.
 
 ```bash
 python3.12 -m venv .venv
-source .venv/bin/activate              # Windows: .venv\Scripts\activate
+source .venv/bin/activate                    # Windows: .venv\Scripts\activate
 python -m pip install -r requirements-dev.txt
+python -m pytest                             # run all tests
+uvicorn src.api.main:app --port 8000         # start the API, documentation at /docs
+streamlit run src/app/streamlit_app.py       # start the app in a second terminal
 ```
 
-On macOS, XGBoost also needs `brew install libomp`.
+The trained models and all results are already in the repository. To build them again, follow [Rebuild the results](docs/rebuild_results.md). To put the app and the API online, follow the [deployment guide](docs/deployment.md).
 
-## Run the app
+## Repository structure
 
-Use two terminals, both in the repository root with the environment active:
-
-```bash
-uvicorn src.api.main:app --port 8000               # terminal 1: API, documentation at /docs
-streamlit run src/app/streamlit_app.py             # terminal 2: app, uses http://127.0.0.1:8000
+```text
+2026.1_Churn_Prediction/
+├── data/
+│   ├── raw/                 Kaggle file
+│   ├── generate/            simulated tables and monitoring batches
+│   └── splits/              training, validation and test customers
+├── docs/                    data dictionary, cleaning, KPIs, strategy, deployment
+├── models/
+│   ├── classification/      churn model
+│   └── segmentation/        persona model and retention actions
+├── reports/
+│   ├── final_report/        report as PDF and LaTeX, with its figures
+│   └── ...                  tables and figures of each step
+├── src/
+│   ├── data_preprocess/     data generation, checks and cleaning
+│   ├── analytics/           KPIs, exploration, strategy and report figures
+│   ├── models/              training of the churn model and the personas
+│   ├── api/                 prediction API (FastAPI)
+│   ├── app/                 staff app (Streamlit)
+│   └── monitoring/          drift and performance checks, dashboard
+└── tests/                   automated tests
 ```
-
-Try customer `15744873` (high risk), `15695492` (medium) or `15575748` (low).
-
-## Run the tests
-
-```bash
-python -m pytest
-```
-
-## Rebuild the results
-
-The results are already in the repository. Each command overwrites its own files.
-
-| Step | Command | Output |
-|---|---|---|
-| Data dictionary | `python src/data_preprocess/export_data_dictionary.py` | `docs/data_dictionary.*` |
-| Cleaning counts | `python src/data_preprocess/clean_profiles.py` | `reports/cleaning/` |
-| Check of the simulated data | `python src/data_preprocess/check_realism.py` | `reports/realism/` |
-| Exploration | `python src/analytics/make_eda_report.py` | `reports/eda/` |
-| Churn model | see [its README](src/models/classification/README.md) | `models/classification/`, `reports/classification/` |
-| Personas | `python src/models/segmentation/train_segmentation.py` | `models/segmentation/`, `reports/segmentation/` |
-| Strategy tables | `python src/analytics/strategy.py` | `reports/strategy/` |
-| Summary figures 01 to 03 | `python src/analytics/summary_figures.py` | `reports/summary_figures/` |
-| Monitoring | `python src/monitoring/run_monitoring.py` | `reports/monitoring/` |
-| Report figures (run last) | `python src/analytics/report_figures.py` | `reports/final_report/figures/` |
-
-New simulated data can be generated with the standard library only. It is written to a new folder `data/generate/run-*`, and the delivered data is not changed:
-
-```bash
-python src/data_preprocess/generate/generate_data.py \
-  --input "data/raw/Bank Customer Churn Prediction.csv" --output-dir data/generate
-```
-
-## Folders
-
-| Folder | Content |
-|---|---|
-| `data/` | Kaggle file, simulated tables, train/validation/test split |
-| `docs/` | Documents, assignment and generation plan |
-| `models/` | Trained models, personas and retention actions |
-| `reports/` | Results: tables, figures and reports |
-| `src/` | Code: data, analytics, models, API, app, monitoring |
-| `tests/` | Automated tests |
-
-Team roles are in [assign.txt](assign.txt), and the course brief is in [docs/assiginment](docs/assiginment/Business_Analytics_Project_Announcement.pdf).

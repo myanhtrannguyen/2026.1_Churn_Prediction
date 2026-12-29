@@ -57,7 +57,7 @@ Streamlit needs admin rights on the repository. If it says that you do not have 
 
 ## 4. After deployment
 
-- Put both links in the table at the top of `README.md`.
+- Put both links at the top of `README.md`.
 - Open both links in a private browser window to make sure that they work without signing in.
 
 ## Before a live demo
