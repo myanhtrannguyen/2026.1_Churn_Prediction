@@ -2,7 +2,7 @@
 
 Which bank customers are likely to leave, and how should the bank contact them? This group project for the course Introduction to Business Analytics predicts churn for 10,000 customers, groups them into three personas and gives bank staff a recommended action for each customer. By contacting 30% of the test customers, the bank reaches 76% of those who leave.
 
-**[Read the report (PDF)](reports/final_report/report.pdf)** | **[Open the staff app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/)** | **[Open the API documentation](https://two026-1-churn-prediction.onrender.com/docs)**
+**[Read the report (PDF)](reports/final_report/report.pdf)** | **[Download the slides (PPTX)](reports/final_report/presentation.pptx)** | **[Open the staff app](https://20261churnprediction-knza9tk5fqdazlmtip32bd.streamlit.app/)** | **[Open the API documentation](https://two026-1-churn-prediction.onrender.com/docs)**
 
 The app and the API run on free plans, so the first request can take about a minute. In the app, try customer `15744873` (high risk), `15695492` (medium) or `15575748` (low).
 
@@ -74,7 +74,7 @@ The trained models and all results are already in the repository. To build them 
 │   ├── classification/      churn model
 │   └── segmentation/        persona model and retention actions
 ├── reports/
-│   ├── final_report/        report as PDF and LaTeX, with its figures
+│   ├── final_report/        report, figures and PowerPoint slides
 │   └── ...                  tables and figures of each step
 ├── src/
 │   ├── data_preprocess/     data generation, checks and cleaning

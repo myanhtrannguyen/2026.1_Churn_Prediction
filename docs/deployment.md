@@ -62,7 +62,7 @@ Streamlit needs admin rights on the repository. If it says that you do not have 
 
 ## Before a live demo
 
-The free API stops after 15 minutes without visitors and needs about a minute to start again. Open the app a few minutes before the demo and look up one customer. During a cold start the app shows that the service is waking up and waits for it.
+Open the app a few minutes before the demo. If Streamlit shows a sleeping page, click **Yes, get this app back up!** and wait for the lookup screen. Then look up one customer to warm up the API. The free API stops after 15 minutes without visitors and can take about a minute to start again.
 
 ## Problems
 

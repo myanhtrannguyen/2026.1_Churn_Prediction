@@ -107,4 +107,4 @@ If the internet or the API fails, run both parts locally (see the [README](../RE
 | Monitoring notebook with drift and performance triggers | Done | `src/monitoring/monitoring_dashboard.ipynb` |
 | Recommendations by segment, limits, next steps | Done | `docs/business/retention_strategy.md`, sections 9 and 10 of the report |
 | Final report (PDF) | Done | `reports/final_report/report.pdf` |
-| Slides (PPTX) | **Open** | |
+| Slides (PPTX) | Done | [Presentation with speaker notes and demo links](../reports/final_report/presentation.pptx) |
